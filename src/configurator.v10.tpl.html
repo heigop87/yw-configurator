@@ -1,0 +1,325 @@
+<title>Fjord 440 Configurator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Poppins:wght@500;600&display=swap">
+<style>
+/* EasySign HIG layer, light values only (hig/tokens.ts) */
+:root{--bg:#f2f2f5;--group:#fff;--fill:rgba(118,118,128,.12);--fillp:rgba(118,118,128,.2);--label:#121216;--label2:#727279;--label3:#8c8c92;--sep:rgba(60,60,67,.16);--tint:#4b0ea3;--tintfill:#f3edfb;--red:#b42318;--orange:#b54708;--orangefill:#fef0c7;--green:#027a48;--greenfill:#d1fadf;--chrome:rgba(249,249,251,.8)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--label);font:400 17px/22px Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-block:16px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:Poppins,system-ui,sans-serif;font-weight:500;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:41px;letter-spacing:-.02em}h2{font-size:22px;line-height:28px;letter-spacing:-.01em}
+p,figure{margin:0}
+.l2{color:var(--label2)}.fn{font-size:13px;line-height:18px;letter-spacing:.005em}.sub{font-size:15px;line-height:20px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1520px;margin:0 auto;display:grid;gap:24px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--fill)}
+.seg a{display:flex;align-items:center;height:32px;padding:0 14px;border-radius:7px;font-size:15px;font-weight:500;color:var(--label);text-decoration:none;white-space:nowrap}
+.seg a[aria-current]{background:var(--group);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.proto{display:flex;gap:4px;align-items:center}
+button,input{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:12px;font-size:17px;font-weight:600;white-space:nowrap;cursor:pointer;text-decoration:none;background:var(--fill);color:var(--label);transition:transform .12s ease-out,opacity .12s ease-out;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97);opacity:.85}.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.fill{background:var(--tint);color:#fff}.btn.tinted{background:var(--tintfill);color:var(--tint)}.btn.plain{background:none;color:var(--tint)}
+.btn.s{min-height:32px;padding:0 12px;font-size:15px;border-radius:999px}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;line-height:16px;font-weight:600;background:var(--fill);color:var(--label2);white-space:nowrap}
+.badge.green{background:var(--greenfill);color:var(--green)}.badge.orange{background:var(--orangefill);color:var(--orange)}.badge.tint{background:var(--tintfill);color:var(--tint)}
+.logo{height:20px;width:auto;display:block;filter:brightness(0)}
+.head{display:grid;gap:8px;justify-items:start}.head .sb{width:100%}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;align-items:start}
+#v-build,.bar{--tint:#121216;--tintfill:#e9e9ed}
+.stage{position:sticky;top:16px;display:grid;gap:8px;margin:0}
+.views{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.views button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:13px;line-height:16px;color:var(--label2)}
+.views img{width:84px;height:54px;object-fit:cover;border-radius:8px;display:block;box-shadow:0 0 0 1px var(--sep)}
+.views button[aria-pressed=true]{color:var(--label);font-weight:600}.views button[aria-pressed=true] img{box-shadow:0 0 0 2px var(--label)}
+.views button:focus-visible img{outline:2px solid var(--label);outline-offset:2px}
+.stage img.ph{width:100%;height:calc(100vh - 300px);min-height:320px;object-fit:cover;border-radius:4px;background:var(--fill);animation:fade .35s ease-out}
+.stage img.ph.plan{object-fit:contain;background:var(--group)}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage img.ph{animation:none}.btn{transition:none}}
+.pane{display:grid;gap:20px;min-width:0}
+.nav{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);border-bottom:1px solid var(--sep)}.nav::-webkit-scrollbar{display:none}
+.nav button{display:inline-flex;align-items:center;gap:6px;flex:none;height:48px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--label2);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+.nav button[aria-current]{color:var(--label);font-weight:600;border-bottom-color:var(--label)}
+.nav b{font-weight:600;font-size:12px;min-width:18px;height:18px;border-radius:9px;background:var(--label);color:#fff;display:inline-grid;place-items:center;padding:0 5px}
+#secs{gap:48px}#secs section{display:grid;gap:16px;scroll-margin-top:64px}
+#secs h2{font-size:28px;line-height:34px;letter-spacing:-.015em}
+#secs .opts{background:none;display:grid;gap:8px;border-radius:0;overflow:visible}
+#secs .opts>li{background:var(--group);border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
+#secs .opts>li::after,#secs .opts>li::before{display:none}
+#secs .opts>li:has(input[data-code]:checked){box-shadow:inset 0 0 0 2px var(--label)}
+#secs .plans button,#secs .plans figure{border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
+#secs .plans button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--label)}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.sec{display:grid;gap:8px}.gh,.gf{padding:0 16px}
+/* grouped list */
+.group{list-style:none;margin:0;padding:0;background:var(--group);border-radius:16px;overflow:hidden}
+.group>li{position:relative;display:grid;gap:8px;min-height:44px;padding:11px 16px;align-content:center}
+.group>li+li::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:1px solid var(--sep)}
+.group>li:has(input:not([type=checkbox]):focus-visible){box-shadow:inset 0 0 0 2px var(--tint)}
+.kv{grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:baseline}
+.kv.total{font:500 22px/28px Poppins,system-ui,sans-serif;letter-spacing:-.01em;padding-block:16px}
+.ord{grid-template-columns:64px minmax(0,1fr) auto;column-gap:12px;align-items:baseline}
+.opts>li+li::before{left:50px}
+.opt label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer}
+.opt.off label{cursor:default;opacity:.45}
+.opt input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+.tick{width:22px;height:22px;border-radius:11px;box-shadow:inset 0 0 0 1.5px var(--label3);display:grid;place-items:center;font-size:12px;color:transparent}
+.on .tick{background:var(--tint);box-shadow:none;color:#fff}
+.opt:has(input:focus-visible){box-shadow:inset 0 0 0 2px var(--tint)}
+.opt .pr{font-size:15px;color:var(--label2)}
+.opt.pic{display:grid;grid-template-columns:minmax(0,1fr) 72px;column-gap:12px;align-items:center}.opt.pic .extra{grid-column:1/-1}
+.ft{width:72px;height:48px;padding:0;border:1px solid var(--sep,#e5e5ea);border-radius:8px;overflow:hidden;background:#fff;cursor:pointer}.ft img{width:100%;height:100%;object-fit:cover;display:block}.ft.c img{object-fit:contain}
+.extra{display:grid;gap:8px;justify-items:start;padding-left:34px;font-size:15px;line-height:20px}
+.hint{background:var(--orangefill);color:var(--orange);border-radius:12px;padding:8px 12px;font-size:15px;line-height:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint .btn{background:var(--group)}
+.field{height:44px;border:0;border-radius:12px;padding:0 12px;background:var(--fill);width:100%;max-width:340px}
+.frow{display:flex;align-items:center;gap:12px;cursor:pointer}.frow span{flex:0 0 132px}.frow.sb span{flex:1 1 auto}
+.frow input:not([type=checkbox]){flex:1;min-width:0;border:0;background:none;outline:0;padding:0;height:22px}
+.switch{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:16px;background:var(--fillp);position:relative;cursor:pointer;margin:-5px 0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .2s}
+.switch:checked{background:var(--green)}.switch:checked::after{transform:translateX(20px)}
+.sw{display:flex;gap:8px}.sw button{display:inline-flex;gap:8px;align-items:center;height:36px;padding:0 14px 0 8px;border:0;border-radius:18px;background:none;box-shadow:inset 0 0 0 1px var(--sep);color:var(--label2);font-size:15px;cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--bg2,#fff);box-shadow:inset 0 0 0 2px var(--tint);color:var(--tint);font-weight:600}
+.sw button[aria-pressed=true]::after{content:'\2713';font-size:14px;margin-left:2px}
+.sw i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sep)}
+details summary{cursor:pointer;color:var(--label2)}details ul{margin:6px 0 0;padding-left:18px;color:var(--label2)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
+.plans.pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plans button,.plans figure{all:unset;box-sizing:border-box;display:grid;gap:4px;align-content:start;justify-items:start;padding:12px;border-radius:16px;background:var(--group);font-size:15px;line-height:20px}
+.plans button{cursor:pointer}.plans button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tint)}
+.plans button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.plans img{width:100%;border-radius:8px;margin-bottom:4px}
+.plans strong{font-weight:600}.plans .badge{margin-top:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--chrome);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--sep);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.bar>div{max-width:1520px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar strong{font:500 22px/28px Poppins,system-ui,sans-serif;letter-spacing:-.01em;display:block}
+.bar .go{display:flex;gap:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--group);box-shadow:0 12px 32px rgba(0,0,0,.14),0 0 0 1px var(--sep);padding:12px 16px;border-radius:12px;font-size:15px;line-height:20px;width:max-content;max-width:min(520px,calc(100vw - 32px));z-index:6}
+.sheet{max-width:680px;margin:0 auto;display:grid;gap:24px;width:100%}
+.shot{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sb{justify-content:space-between}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:4px;min-height:104px;padding:16px;border-radius:16px;background:var(--group)}
+.tile strong,.tile em,.tile .field{margin-top:auto}
+.tile strong{font:500 22px/28px Poppins,system-ui,sans-serif;letter-spacing:-.01em}
+.tile em{font-style:normal;font-size:15px;color:var(--label3)}
+.prog{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.prog i{height:4px;border-radius:2px;background:var(--fillp)}.prog i.d{background:var(--green)}
+[hidden]{display:none!important}
+@media(max-width:1023px){.cols{grid-template-columns:minmax(0,1fr);gap:20px}.stage{position:static}.stage img.ph{height:auto;min-height:0;aspect-ratio:16/10}
+ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}}
+@media(max-width:560px){.views img{width:64px;height:42px}h1{font-size:28px;line-height:34px;letter-spacing:-.015em}.go .nx{display:none}.extra{padding-left:0}.acts .btn{flex:1 1 100%}.frow span{flex-basis:96px}.ord{grid-template-columns:56px minmax(0,1fr) auto}.seg a{padding:0 10px}}
+</style>
+
+<div class="wrap">
+ <div class="top">
+  <nav class="seg" aria-label="Views"><a href="#build" id="t-build">Configure</a><a href="#sheet" id="t-sheet">Build sheet</a><a href="#dealer" id="t-dealer">Dealer view</a></nav>
+  <div class="proto"><span class="badge">Prototype</span><button class="btn plain s" data-act="reset">Start over</button></div>
+ </div>
+ <div id="v-build" class="cols">
+  <figure class="stage"><img class="ph" id="ph" alt=""><figcaption class="fn l2" id="cap"></figcaption><div class="views" id="views" aria-label="Views"></div></figure>
+  <div class="pane">
+   <header class="head"><img class="logo" id="hlogo" alt="Fjord"><h1>440 open</h1><p class="sub l2" id="sub"></p></header>
+   <div class="nav" id="nav" aria-label="Sections"></div>
+   <div id="secs" class="pane"></div>
+  </div>
+ </div>
+ <div id="v-sheet" class="sheet" hidden></div>
+ <div id="v-dealer" class="sheet" hidden></div>
+</div>
+<div class="bar" id="bar"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+const DATA=/*DATA*/;
+const LOGO='/*LOGO*/',GAL=/*GAL*/;
+const STAGE={'Deck and cockpit':'bow','Exterior modules':'bow','Navigation and instruments':'helm','Layout and interior':'cabin','Upholstery and wood':'cabin'};
+// Plans from Fjord's public pre-brochure. pick: cards choose the layout; otherwise reference drawings only.
+const PLANS={'Layout and interior':{pick:1,cards:[['','low_a1','A1 Standard','Master cabin, lobby and head as the boat comes.'],['XL1002','low_a2','A2 Sofa lobby','Small sofa with a 35 l drawer fridge. 2 wardrobes and a sliding cabin door.'],['XL1003','low_a3','A3 Galley','Cooktop, 49 l fridge and sink. 1 wardrobe and sideboards.'],['XL1004','low_a4','A4 Galley and wardrobes','Cooktop, 49 l fridge and sink. 2 wardrobes and a sliding cabin door.']]},
+ 'Exterior modules':{pick:1,cards:[['','deck_std','Standard','D1, E1 and F1'],['XM1001','deck_d2','Galley D2','D2, E1 and F1'],['XM1002,XM3001','deck_d3f2','Galley D3, lounge F2','D3, E1 and F2']]}};
+// A card holds zero or more codes; it is on when exactly its codes are picked out of all codes on the section's cards.
+const cc=c=>c?c.split(','):[],pg=p=>p.cards.flatMap(x=>cc(x[0])),pon=(p,c)=>pg(p).every(x=>!!S.sel[x]===cc(c).includes(x));
+const BASE={code:'F25B.26',name:'Fjord 440 open, as per standard specification',price:779900};
+const ENGINE='XC2010';
+//LOGIC
+// First two groups are stated in the sheet ("not with"); the rest are inferred pick-one groups.
+const PICK=[['XW2000','XW2010'],['XW7000','XW7001'],
+ ['XA1001','XA1002'],['XA2001','XA2002'],['XB8911','XB8920'],['XB9010','XB9020'],['XD1002','XD1012'],
+ ['XL1002','XL1003','XL1004'],['XM1001','XM1002'],['XM9000','XM9005'],['XM9010','XM9015'],['XM9020','XM9025'],
+ ['XU1021','XU1022','XU1023'],['XM8006','XM8007'],['XV2035','XV2036']];
+// F2 replaces the standard F1 layout; D3 replaces D1 and D2.
+const CLASH=[['XM3001','XW5000'],['XM3001','XM8005'],['XM3001','XM8006'],['XM3001','XM8007'],['XM1002','XM9000'],['XM1002','XM9005']];
+// Any one of the listed codes satisfies the rule.
+const REQ={XB3511:['XB3502'],XD3300:['XD3001'],XD6010:['XD6001'],XN2002:['XN2001'],XM9010:['XM1002'],XM9015:['XM1002'],XD2001:['XD1002','XD1012']};
+function rivals(c){const r=new Set();PICK.forEach(g=>{if(g.includes(c))g.forEach(x=>x!==c&&r.add(x))});CLASH.forEach(([a,b])=>{if(a===c)r.add(b);if(b===c)r.add(a)});return [...r]}
+function unmet(sel,c){const n=REQ[c];return n&&!n.some(x=>sel[x])?n:null}
+function apply(sel,c){
+ const out={added:[],removed:[]};
+ const put=x=>{rivals(x).forEach(r=>{if(sel[r]){delete sel[r];out.removed.push(r)}});sel[x]=1;out.added.push(x)};
+ if(c===ENGINE)return out;
+ if(sel[c]){delete sel[c];out.removed.push(c)}
+ else{const n=unmet(sel,c);if(n){if(n.length>1)return out;put(n[0])}put(c)}
+ for(let again=true;again;){again=false;for(const k of Object.keys(sel))if(unmet(sel,k)){delete sel[k];out.removed.push(k);again=true}}
+ return out}
+//END
+const HINT={XD6001:'XD3001',XM8003:'XD3001'};
+const IDX={};DATA.forEach(s=>s.items.forEach(i=>{IDX[i.code]=i;i.sec=s.name}));
+IDX.XM8003.name='Stove with 2 induction burners, for module E1';IDX.XW1005.input='colour';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=n=>'€'+n.toLocaleString('en-US');
+const short=c=>{const n=IDX[c].name;return n.length>46?n.slice(0,44)+'…':n};
+const fresh=()=>({sel:{},val:{},cust:{},ref:Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join(''),status:'Preliminary',prices:true,step:0,ev:{},secv:{},disc:''});
+let S=fresh();
+try{Object.assign(S,JSON.parse(localStorage.getItem('f440')||'{}'))}catch(e){}
+Object.keys(S.sel).forEach(c=>IDX[c]||delete S.sel[c]);S.sel[ENGINE]=1;
+const save=()=>{try{localStorage.setItem('f440',JSON.stringify(S))}catch(e){}};
+const open=new Set();let toastT;
+const chosen=()=>DATA.map(s=>[s.name,s.items.filter(i=>S.sel[i.code])]).filter(g=>g[1].length);
+const total=()=>BASE.price+Object.keys(S.sel).reduce((t,c)=>t+IDX[c].price,0);
+const needsVal=i=>(i.input==='colour'||i.input==='bw')&&!(S.val[i.code]||'').trim();
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)}
+
+function inputHTML(i){
+ const v=esc(S.val[i.code]||''),id='in-'+i.code;
+ if(i.input==='bw')return `<div class="sw" id="${id}" tabindex="-1" role="group" aria-label="Colour for ${esc(i.name)}">${['Black','White'].map(o=>`<button data-sw="${i.code}" data-v="${o}" aria-pressed="${v===o}"><i style="background:${o==='Black'?'#16171c':'#fff'}"></i>${o}</button>`).join('')}</div>`;
+ const lang=i.input==='lang';
+ return `<input class="field" id="${id}" data-val="${i.code}" value="${v}" placeholder="${lang?'Language, for example English':'Colour from the Fjord colour card'}" aria-label="${lang?'Language':'Colour'} for ${esc(i.name)}">`}
+function rowHTML(i){
+ const c=i.code,on=!!S.sel[c],need=!on&&unmet(S.sel,c),blocked=need&&need.length>1,lock=c===ENGINE;
+ const price=i.std?'<span class="badge green">Included</span>':i.noprice?'<span class="badge">Price not listed</span>':S.prices?`<span class="num">+ ${eur(i.price)}</span>`:'';
+ let x='';
+ if(i.desc)x+=`<p class="l2">${esc(i.desc)}</p>`;
+ if(lock)x+='<p class="l2">The only engine on this model.</p>';
+ if(i.notes.length)x+=`<p class="l2">${esc(i.notes.join('. ').replace(/X[A-Z]\d{4}/g,k=>IDX[k]?short(k):k))}</p>`;
+ if(blocked)x+=`<div class="hint">Choose one of these first: ${need.map(n=>esc(short(n))).join(' or ')}.</div>`;
+ if(i.includes)x+=`<details data-d="${c}"${open.has(c)?' open':''}><summary>What is included (${i.includes.length})</summary><ul>${i.includes.map(k=>`<li>${esc(k.name)}</li>`).join('')}</ul></details>`;
+ if((on&&i.input)||(i.std&&i.input))x+=inputHTML(i);
+ if(on&&HINT[c]&&!S.sel[HINT[c]])x+=`<div class="hint">Fjord recommends the generator with this option.<button class="btn s" data-add="${HINT[c]}">Add generator</button></div>`;
+ const f=GAL['f_'+c];
+ return `<li class="opt${on||i.std?' on':''}${blocked?' off':''}${f?' pic':''}" id="o-${c}">
+  <label>${i.std?'':`<input type="checkbox" data-code="${c}"${on?' checked':''}${blocked||lock?' disabled':''}>`}<span class="tick" aria-hidden="true">✓</span>
+  <span>${esc(i.name)}</span><span class="pr">${price}</span></label>${f?`<button class="ft${f.fit?' c':''}" data-zoom="f_${c}" aria-label="View picture: ${esc(i.name)}"><img src="${f.src}" alt=""></button>`:''}${x?`<div class="extra">${x}</div>`:''}</li>`}
+function plansHTML(s){const p=PLANS[s.name];if(!p)return '';
+ return `<div class="sec"><div class="plans${p.cards.length%2?'':' pick'}">${p.cards.map(([c,g,t,d])=>{const i=cc(c).reduce((a,x)=>a+IDX[x].price,0),on=p.pick&&pon(p,c);
+  const body=`<img src="${GAL[g].src}" alt="${esc(GAL[g].cap)}"><strong>${t}</strong><span class="l2">${d}</span>${p.pick?`<span class="badge${on?' tint':''}">${on?'Selected':c?(S.prices?'+ '+eur(i):'Option'):'Included'}</span>`:''}`;
+  return p.pick?`<button data-plan="${c||'std'}" data-ps="${esc(s.name)}" data-zoom="${g}" aria-pressed="${on}">${body}</button>`:`<button data-zoom="${g}">${body}</button>`}).join('')}</div>
+ <p class="fn l2 gf">Drawings: Fjord 440 open pre-brochure, marked preliminary by Fjord. Select a drawing to see it larger.${s.name==='Layout and interior'?' Bow at the top. The guest cabin sits aft of the lobby: B1 is drawn on A1 and A3, B2 on A2 and A4. B2 is a separate option below and goes with any layout.':''}</p></div>`}
+const VIEWS=[['hero','Exterior'],['bow','Deck'],['helm','Helm'],['cabin','Cabin']];let cur=0,view='hero';
+function setStage(k){view=k;const g=GAL[k],ph=$('ph');
+ if(ph.dataset.k!==k){const n=ph.cloneNode();n.src=g.src;n.alt=g.cap;n.dataset.k=k;n.classList.toggle('plan',!!g.fit||/^(low|deck)_/.test(k));ph.replaceWith(n);$('cap').textContent=g.cap}
+ $('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===k))}
+// scroll spy: the section crossing the top third is current; it drives the tab and the stage photo
+function spy(){if($('v-build').hidden)return;let j=0;DATA.forEach((_,i)=>{const s=$('s'+i);if(s&&s.getBoundingClientRect().top<innerHeight/3)j=i});
+ if(j===cur)return;cur=j;const nv=$('nav');nv.querySelectorAll('button').forEach((b,i)=>{i===j?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
+ const c=nv.children[j];nv.scrollTo({left:c.offsetLeft-nv.clientWidth/2+c.offsetWidth/2,behavior:'smooth'});setStage(STAGE[DATA[j].name]||'hero')}
+let spyq=0;addEventListener('scroll',()=>{spyq||(spyq=requestAnimationFrame(()=>{spyq=0;spy()}))},{passive:true});
+function render(){
+ const n=Object.keys(S.sel).length,tot=S.prices?eur(total()):'';
+ $('sub').textContent=S.prices?`From ${eur(BASE.price)}. Builder list prices in euros, excluding VAT.`:'Your dealer will confirm pricing for this build.';
+ $('nav').innerHTML=DATA.map((x,j)=>{const q=x.items.filter(i=>S.sel[i.code]).length;return `<button data-sec="${j}"${j===cur?' aria-current="true"':''}>${esc(x.name)}${q?`<b>${q}</b>`:''}</button>`}).join('');
+ $('secs').innerHTML=DATA.map((s,j)=>{const rows=s.items.filter(i=>!(PLANS[s.name]&&PLANS[s.name].pick&&PLANS[s.name].cards.some(x=>x[0]===i.code)));
+  return `<section id="s${j}"><h2>${esc(s.name)}</h2>${plansHTML(s)}${rows.length?`<ul class="group opts">${rows.map(rowHTML).join('')}</ul>`:''}</section>`}).join('');
+ $('views').innerHTML=VIEWS.map(([k,l])=>`<button data-view="${k}" aria-pressed="${k===view}"><img src="${GAL[k].src}" alt=""><span>${l}</span></button>`).join('');
+ setStage(view);
+ $('bar').innerHTML=`<div><div><strong class="num">${tot||n+' option'+(n===1?'':'s')}</strong><div class="fn l2">${S.prices?`${n} option${n===1?'':'s'} selected. Total excluding VAT.`:'Selected so far'}</div></div>
+  <div class="go"><a class="btn fill" href="#sheet">Review build sheet</a></div></div>`;
+ renderSheet();renderDealer();save()}
+const kv=(a,b)=>`<li class="kv"><span>${a}</span><span class="num l2">${b}</span></li>`;
+const two=(n,x)=>esc(n)+(x?`<br><span class="fn l2">${esc(x)}</span>`:'');
+const sec=(h,rows,f)=>`<section class="sec"><p class="fn l2 gh">${h}</p><ul class="group">${rows}</ul>${f?`<p class="fn l2 gf">${f}</p>`:''}</section>`;
+function renderSheet(){
+ const miss=Object.keys(S.sel).map(c=>IDX[c]).filter(needsVal),sent=S.status==='Submitted',cu=S.cust,dis=sent?' disabled':'';
+ const pr=i=>i.noprice?'Price not listed':S.prices?eur(i.price):'';
+ const choice=i=>i.input?'Colour: '+((S.val[i.code]||'').trim()||'to be confirmed'):'';
+ const std=DATA.flatMap(s=>s.items.filter(i=>i.std));
+ $('v-sheet').innerHTML=`
+ <img class="shot" src="${GAL.hero.src}" alt="${esc(GAL.hero.cap)}">
+ <div class="head"><div class="acts sb"><img class="logo" src="${LOGO}" alt="Fjord"><span class="badge ${sent?'green':'orange'}">${S.status}</span></div>
+  <h1>${sent?'Build sheet':'Preliminary build sheet'}</h1></div>
+ <ul class="group">${kv('Model','Fjord 440 open')}${kv('Reference',S.ref)}${kv('Date',new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}${kv('Dealer','Your Fjord dealer')}</ul>
+ ${sec('Your details',`<li><label class="frow"><span>Name</span><input id="cu-name" data-cust="name" value="${esc(cu.name)}" autocomplete="name" placeholder="Required"${dis}></label></li>
+   <li><label class="frow"><span>Email</span><input id="cu-email" data-cust="email" type="email" value="${esc(cu.email)}" autocomplete="email" placeholder="Required"${dis}></label></li>
+   <li><label class="frow"><span>Boat name</span><input data-cust="boat" value="${esc(cu.boat)}" placeholder="Optional"${dis}></label></li>`)}
+ ${miss.length&&!sent?`<div class="hint"><strong>${miss.length} colour choice${miss.length===1?'':'s'} still to add.</strong> You can send without them and confirm with your dealer.${miss.map(i=>`<button class="btn s" data-go="${i.code}">${esc(short(i.code))}</button>`).join('')}</div>`:''}
+ ${sec('Base boat',kv(esc(BASE.name),S.prices?eur(BASE.price):''))}
+ ${chosen().map(g=>sec(esc(g[0]),g[1].map(i=>kv(two(i.name,choice(i)),pr(i))).join(''))).join('')}
+ ${sec('Included documents',std.map(i=>kv(two(i.name,S.val[i.code]?'Language: '+S.val[i.code]:''),'Included')).join(''))}
+ ${sec('Total',S.prices?kv('Base boat',eur(BASE.price))+kv('Options',eur(total()-BASE.price))+`<li class="kv total"><span>Total, excluding VAT</span><span class="num">${eur(total())}</span></li>`:'<li>Your dealer will confirm pricing for this build.</li>',
+  (S.prices?'Prices are builder list prices in euros, excluding VAT, from the Fjord 440 open 2026 offer sheet. ':'')+'Your dealer confirms the final price, delivery and taxes. This build sheet is not an order.')}
+ <div class="acts">${sent
+  ?'<button class="btn" data-act="edit">Change my build</button><p class="fn l2">Prototype: nothing has been sent. In the product, your dealer receives this build sheet and prepares your agreement in EasySign.</p>'
+  :'<button class="btn fill" data-act="send">Send to dealer</button><a class="btn" href="#build">Back to options</a><p class="sub" id="sendmsg" role="alert" style="color:var(--red)"></p>'}</div>`}
+function renderDealer(){
+ const cu=S.cust,sent=S.status==='Submitted',tot=total(),d=Math.min(Math.max(+S.disc||0,0),100),cost=Math.round(tot*(1-d/100));
+ const nopt=DATA.reduce((n,s)=>n+s.items.length,0);
+ const seen=Object.keys(S.ev).filter(c=>IDX[c]&&!S.sel[c]).sort((a,b)=>IDX[b].price-IDX[a].price);
+ const secs=Object.entries(S.secv).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const steps=['Price list uploaded','Link sent','Customer configuring','Build sheet received','Agreement in EasySign','Signed and locked'],at=sent?3:2;
+ const row=(c,n,x,p)=>`<li class="ord"><span class="fn l2">${c}</span><span>${two(n,x)}</span><span class="num l2">${p}</span></li>`;
+ const all=Object.keys(S.sel).map(c=>IDX[c]).concat(DATA.flatMap(s=>s.items.filter(i=>i.std)));
+ const who=(cu.name||'').trim()?esc(cu.name)+((cu.email||'').trim()?', '+esc(cu.email):''):'The customer has not added a name or email yet.';
+ $('v-dealer').innerHTML=`
+ <div class="head"><div class="acts sb"><p class="fn l2">Dealer view. The customer never sees this page.</p><span class="badge ${sent?'green':'orange'}">${steps[at]}</span></div>
+  <h1>Fjord 440 open</h1><p class="sub l2">Reference ${S.ref}. ${who}</p></div>
+ <section class="sec"><div class="prog" role="img" aria-label="Step ${at+1} of ${steps.length}">${steps.map((s,j)=>`<i${j<=at?' class="d"':''}></i>`).join('')}</div>
+  <p class="fn l2">Step ${at+1} of ${steps.length}: ${steps[at]}. Next: ${steps[at+1]}. The build sheet locks when both parties have signed.</p></section>
+ ${sec('Customer link',`<li><label class="frow sb"><span>Show prices to the customer</span><input type="checkbox" class="switch" id="showp"${S.prices?' checked':''}></label></li>`,
+  S.prices?'The customer sees builder list prices in euros, excluding VAT.':'The customer sees options only. Prices stay on this page.')}
+ <section class="sec"><p class="fn l2 gh">Numbers</p>
+  <div class="tiles">
+   <div class="tile"><span class="fn l2">List total, excluding VAT</span><strong class="num">${eur(tot)}</strong></div>
+   <div class="tile"><span class="fn l2">Your builder discount, %</span><input class="field" id="disc" inputmode="decimal" value="${esc(S.disc)}" placeholder="0" aria-label="Your builder discount in percent"></div>
+   <div class="tile"><span class="fn l2">Your cost</span>${d?`<strong class="num">${eur(cost)}</strong>`:'<em>Add your discount</em>'}</div>
+   <div class="tile"><span class="fn l2">Margin at list price</span>${d?`<strong class="num">${eur(tot-cost)}</strong>`:'<em>Add your discount</em>'}</div>
+  </div>
+  <p class="fn l2 gf">The discount is yours to enter. The Fjord sheet has the discount fields but no figure.</p></section>
+ ${sec('Looked at, not added',seen.length?seen.map(c=>kv(two(IDX[c].name,[S.ev[c].t&&'Added, then removed',S.ev[c].o&&'Opened what is included'].filter(Boolean).join(', ')),IDX[c].noprice?'':eur(IDX[c].price))).join('')
+   :'<li class="l2">No activity yet. Options the customer opens, or adds and then removes, are listed here.</li>',
+  secs.length?'Most visited sections: '+secs.map(([n,v])=>esc(n)+' ('+v+')').join(', ')+'.':'')}
+ ${sec('Builder order, with factory codes',row(BASE.code,BASE.name,'',eur(BASE.price))
+  +all.map(i=>row(i.code,i.name,i.input&&(S.val[i.code]||'').trim()?S.val[i.code]:i.input?'Choice to be confirmed':'',i.std?'Included':i.noprice?'Not listed':eur(i.price))).join('')
+  +`<li class="kv total"><span>List total, excluding VAT</span><span class="num">${eur(tot)}</span></li>`,
+  `Source: 440 open offer sheet.xlsx. ${nopt} options in ${DATA.length} sections read from the builder sheet.`)}
+ <div class="acts"><button class="btn fill" data-act="pa">Create purchase agreement</button><button class="btn tinted" data-act="loi">Create letter of intent</button><button class="btn" data-act="copy">Copy builder order</button></div>
+ <p class="fn l2">Agreements open in EasySign with the build sheet attached.</p>`}
+function orderTSV(){return [[BASE.code,BASE.name,'',BASE.price]].concat(Object.keys(S.sel).map(c=>[c,IDX[c].name,S.val[c]||'',IDX[c].price])).map(r=>r.join('\t')).join('\n')}
+function route(){const x=location.hash.slice(1),h=x==='sheet'||x==='dealer'?x:'build';
+ ['build','sheet','dealer'].forEach(v=>{$('v-'+v).hidden=v!==h;v===h?$('t-'+v).setAttribute('aria-current','page'):$('t-'+v).removeAttribute('aria-current')});
+ $('bar').hidden=h!=='build';if(h!=='build')scrollTo(0,0)}
+const bump=(c,k)=>{(S.ev[c]=S.ev[c]||{})[k]=(S.ev[c][k]||0)+1};
+function pick(c){
+ bump(c,'t');const out=apply(S.sel,c),nm=a=>a.map(short).join(', ');
+ const add=out.added.filter(x=>x!==c),rem=out.removed.filter(x=>x!==c);
+ rem.forEach(x=>delete S.val[x]);if(!S.sel[c])delete S.val[c];
+ if(add.length||rem.length)toast([add.length&&'Also added, because it is required: '+nm(add),rem.length&&'Removed, because it cannot be combined: '+nm(rem)].filter(Boolean).join('. ')+'.');
+ render()}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.code)pick(t.dataset.code);
+ else if(t.id==='showp'){S.prices=t.checked;render()}
+ else if(t.id==='disc'){render()}
+ else if(t.dataset.val||t.dataset.cust)render()});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='disc')S.disc=t.value;else if(t.dataset.val)S.val[t.dataset.val]=t.value;else if(t.dataset.cust)S.cust[t.dataset.cust]=t.value;else return;save()});
+document.addEventListener('toggle',e=>{const d=e.target.dataset&&e.target.dataset.d;if(d){if(e.target.open){open.add(d);bump(d,'o');renderDealer();save()}else open.delete(d)}},true);
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.zoom)setStage(d.zoom);
+ if(d.sec){const sn=(DATA[+d.sec]||{}).name;if(sn){S.secv[sn]=(S.secv[sn]||0)+1;save();$('s'+d.sec).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}}
+ else if(d.view)setStage(d.view)
+ else if(d.sw){S.val[d.sw]=d.v;render()}
+ else if(d.plan){const w=cc(d.plan==='std'?'':d.plan);
+  pg(PLANS[d.ps]).filter(c=>S.sel[c]&&!w.includes(c)).forEach(pick);w.filter(c=>!S.sel[c]).forEach(pick)}
+ else if(d.add)pick(d.add);
+ else if(d.act==='loi'||d.act==='pa')toast('Prototype: nothing has been created. In the product this opens EasySign with the build sheet attached and the price filled in.');
+ else if(d.act==='copy'){const ok=()=>toast('Builder order copied.'),no=()=>toast('Copy is blocked in this viewer. Select the order rows and copy them.');try{navigator.clipboard.writeText(orderTSV()).then(ok,no)}catch(e){no()}}
+ else if(d.go){S.step=DATA.findIndex(s=>s.name===IDX[d.go].sec);render();location.hash='build';setTimeout(()=>{const el=$('in-'+d.go);if(el){el.scrollIntoView({block:'center'});el.focus()}},60)}
+ else if(d.act==='reset'){S=fresh();S.sel[ENGINE]=1;render()}
+ else if(d.act==='edit'){S.status='Preliminary';render()}
+ else if(d.act==='send'){
+  const m=[];if(!(S.cust.name||'').trim())m.push(['Your name','cu-name']);if(!/^\S+@\S+\.\S+$/.test(S.cust.email||''))m.push(['Email','cu-email']);
+  if(m.length){$('sendmsg').textContent=`${m.length} field${m.length===1?'':'s'} to complete before sending: ${m.map(x=>x[0]).join(', ')}.`;$(m[0][1]).focus()}
+  else{S.status='Submitted';render();scrollTo(0,0)}}});
+$('hlogo').src=LOGO;
+addEventListener('hashchange',route);render();route();
+</script>

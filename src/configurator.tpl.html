@@ -1,0 +1,668 @@
+<title>Fjord 440 Configurator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Poppins:wght@500;600&display=swap">
+<style>
+/* EasySign HIG layer, light values only (hig/tokens.ts) */
+#pv{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--orangefill);color:var(--label);font-weight:600}
+:root{--bg:#f2f2f5;--group:#fff;--fill:rgba(118,118,128,.12);--fillp:rgba(118,118,128,.2);--label:#121216;--label2:#5c5c63;--label3:#77777d;--sep:rgba(60,60,67,.16);--tint:#121216;--tintfill:#e9e9ed;--red:#b42318;--orange:#b54708;--orangefill:#fef0c7;--green:#027a48;--greenfill:#d1fadf;--chrome:rgba(249,249,251,.8)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--label);font:400 17px/22px Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-block:16px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:Poppins,system-ui,sans-serif;font-weight:500;margin:0;text-wrap:balance}
+h1{font-size:34px;line-height:41px;letter-spacing:-.02em}h2{font-size:22px;line-height:28px;letter-spacing:-.01em}
+p,figure{margin:0}
+.l2{color:var(--label2)}.fn{font-size:13px;line-height:18px;letter-spacing:.005em}.sub{font-size:15px;line-height:20px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:1520px;margin:0 auto;display:grid;gap:24px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+button,input{font:inherit;color:inherit}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--fill)}
+.seg a,.seg button{display:flex;align-items:center;height:32px;padding:0 14px;border:0;background:none;border-radius:7px;font-size:15px;font-weight:500;color:var(--label);text-decoration:none;white-space:nowrap;cursor:pointer}
+.dtabs{display:flex;width:fit-content;max-width:100%;overflow-x:auto;margin:0 0 20px}.dtabs button{flex:none}
+.seg a[aria-current],.seg button[aria-pressed=true]{background:var(--group);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.proto{display:flex;gap:4px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:12px;font-size:17px;font-weight:600;white-space:nowrap;cursor:pointer;text-decoration:none;background:var(--fill);color:var(--label);transition:transform .12s ease-out,opacity .12s ease-out;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97);opacity:.85}.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.fill{background:var(--tint);color:#fff}.btn.tinted{background:var(--tintfill);color:var(--tint)}.btn.plain{background:none;color:var(--tint)}
+.btn.s{min-height:32px;padding:0 12px;font-size:15px;border-radius:999px}
+.btn.plain[aria-current]{background:var(--fill)}
+.btn.back{justify-self:start;width:max-content;padding-left:0}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;line-height:16px;font-weight:600;background:var(--fill);color:var(--label2);white-space:nowrap}
+.badge.green{background:var(--greenfill);color:var(--green)}.badge.orange{background:var(--orangefill);color:var(--orange)}.badge.tint{background:var(--label);color:#fff}
+.lock{display:flex;align-items:center;gap:10px}.lock img{height:20px;width:auto;display:block;filter:brightness(0)}
+.lock span{font:500 15px/20px Poppins,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding-left:10px;border-left:1px solid var(--label3)}
+.head{display:grid;gap:8px;justify-items:start}.head .sb{width:100%}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;align-items:start}
+.stage{position:sticky;top:16px;display:grid;gap:8px;margin:0}
+.phw{position:relative}.chev{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.92);color:var(--label);font-size:28px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);display:grid;place-items:center;padding:0 0 4px}.chev.l{left:12px}.chev.r{right:12px}
+.views{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.views button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:13px;line-height:16px;color:var(--label2)}
+.views img{width:84px;height:54px;object-fit:cover;border-radius:8px;display:block;box-shadow:0 0 0 1px var(--sep)}
+.views button[aria-pressed=true]{color:var(--label);font-weight:600}.views button[aria-pressed=true] img{box-shadow:0 0 0 2px var(--label)}
+.views button:focus-visible img{outline:2px solid var(--label);outline-offset:2px}
+.stage img.ph{width:100%;height:calc(100vh - 300px);min-height:320px;object-fit:cover;border-radius:4px;background:var(--fill);animation:fade .35s ease-out}
+.stage img.ph.plan{object-fit:contain;background:var(--group)}
+@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage img.ph{animation:none}.btn{transition:none}}
+.pane{display:grid;gap:20px;min-width:0}
+/* accordion */
+#secs{gap:0}
+.acc{border-top:1px solid var(--sep)}.acc:last-child{border-bottom:1px solid var(--sep)}
+.acc>summary{display:flex;align-items:center;gap:10px;min-height:64px;cursor:pointer;list-style:none}.acc>summary::-webkit-details-marker{display:none}
+.acc>summary h2{flex:1}
+.acc>summary::after{content:"+";font-size:26px;line-height:1;color:var(--label2);width:20px;text-align:center}.acc[open]>summary::after{content:"\2212"}
+.acc>div{display:grid;gap:16px;padding-bottom:24px}
+.cnt{font-weight:600;font-size:12px;min-width:20px;height:20px;border-radius:10px;background:var(--label);color:#fff;display:inline-grid;place-items:center;padding:0 6px}
+#secs .opts{background:none;display:grid;gap:8px;border-radius:0;overflow:visible}
+#secs .opts>li{background:var(--group);border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
+#secs .opts>li::after,#secs .opts>li::before{display:none}
+#secs .opts>li.on{box-shadow:inset 0 0 0 2px var(--label)}
+#secs .plans button{border-radius:8px;box-shadow:inset 0 0 0 1px var(--sep)}
+#secs .plans button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--label)}
+.sec{display:grid;gap:8px}.gf{padding:0 16px}p.gh{font-size:14px;line-height:20px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#4b0ea3}
+.group.dlr{background:var(--tintfill);box-shadow:inset 0 0 0 1px var(--sep)}
+/* grouped list */
+.group{list-style:none;margin:0;padding:0;background:var(--group);border-radius:16px;overflow:hidden}
+.group>li{position:relative;display:grid;gap:8px;min-height:44px;padding:11px 16px;align-content:center}
+.group>li+li::before{content:"";position:absolute;top:0;right:0;left:16px;border-top:1px solid var(--sep)}
+.group>li:has(input:not([type=checkbox]):focus-visible){box-shadow:inset 0 0 0 2px var(--tint)}
+.group>li:first-child{border-radius:16px 16px 0 0}.group>li:last-child{border-radius:0 0 16px 16px}.group>li:only-child{border-radius:16px}
+.kv{grid-template-columns:minmax(88px,1fr) minmax(0,auto);column-gap:16px;align-items:baseline}
+.kv.total{font:500 22px/28px Poppins,system-ui,sans-serif;letter-spacing:-.01em;padding-block:16px}
+.ord{grid-template-columns:64px minmax(0,1fr) auto;column-gap:12px;align-items:baseline}
+.opt label{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:pointer}
+.opt input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+/* square tick for add-ons, round for pick-one groups */
+.tick{width:22px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--label3);display:grid;place-items:center;font-size:12px;color:transparent}
+.rad .tick{border-radius:11px}
+.on .tick{background:var(--tint);box-shadow:none;color:#fff}
+.opt:has(input:focus-visible){outline:2px solid var(--tint);outline-offset:2px}
+.opt .pr{font-size:15px;color:var(--label2)}
+.opt.pic{display:grid;grid-template-columns:minmax(0,1fr) 72px;column-gap:12px;align-items:center}.opt.pic .extra{grid-column:1/-1}
+.opt.pic2{grid-template-columns:minmax(0,1fr) 72px 72px}
+.ft{width:72px;height:48px;padding:0;border:1px solid var(--sep);border-radius:8px;overflow:hidden;background:#fff;cursor:pointer}.ft img{width:100%;height:100%;object-fit:cover;display:block}.ft.c img{object-fit:contain}.kv .ft{vertical-align:middle;margin-left:12px}.kv .num:has(.ft){white-space:normal;text-align:right}
+.extra{display:grid;gap:8px;justify-items:start;padding-left:34px;font-size:15px;line-height:20px}
+.hint{background:var(--fill);color:var(--label);border-radius:12px;padding:8px 12px;font-size:15px;line-height:20px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint.chg{display:grid;gap:4px;justify-items:start;padding:16px;background:var(--group);color:var(--label);border:1px solid var(--sep)}.hint.chg span:last-child{color:var(--label2)}.hint.chg strong{font:600 17px/22px Poppins,system-ui,sans-serif}
+.deliv{font-size:17px;line-height:22px;font-weight:600;color:var(--label)}
+.hint .btn{background:var(--group);white-space:normal;text-align:left}
+.field{height:44px;border:0;border-radius:12px;padding:0 12px;background:var(--fill);width:100%;max-width:340px}
+.frow{display:flex;align-items:center;gap:12px;cursor:pointer}.frow span{flex:0 0 132px}.frow.sb span{flex:1 1 auto}.frow.sb .badge{flex:none}
+.frow input:not([type=checkbox]){flex:1;min-width:0;border:0;background:none;outline:0;padding:0;height:22px}
+.frow input[type=date]{flex:none;height:36px;background:var(--fill);border-radius:10px;padding:0 8px}.lockd{margin-top:8px}.lockd summary{cursor:pointer;color:var(--label2);font-size:15px}.lockd ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.opt.lkd label{cursor:default}.sw button:disabled,.field:disabled{opacity:.5;cursor:default}
+.switch{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:16px;background:var(--fillp);position:relative;cursor:pointer;margin:-5px 0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .2s}
+.switch:checked{background:var(--green)}.switch:checked::after{transform:translateX(20px)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{display:inline-flex;gap:8px;align-items:center;height:36px;padding:0 14px 0 8px;border:0;border-radius:18px;background:none;box-shadow:inset 0 0 0 1px var(--sep);color:var(--label2);font-size:15px;cursor:pointer}
+.sw button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 2px var(--tint);color:var(--tint);font-weight:600}
+.sw button[aria-pressed=true]::after{content:'\2713';font-size:14px;margin-left:2px}
+.sw i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--sep)}
+.extra details summary{cursor:pointer;color:var(--label2)}.extra details ul{margin:6px 0 0;padding-left:18px;color:var(--label2)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px}
+.plans.pick{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plans button{all:unset;box-sizing:border-box;display:grid;gap:4px;align-content:start;justify-items:start;padding:12px;border-radius:16px;background:var(--group);font-size:15px;line-height:20px;cursor:pointer}
+.plans button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.plans img{width:100%;border-radius:8px;margin-bottom:4px}
+.plans strong{font-weight:600}.plans .badge{margin-top:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--chrome);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--sep);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.bar>div{max-width:1520px;margin:0 auto;display:flex;justify-content:flex-end;align-items:center;gap:16px}.bar>div>div{text-align:right;min-width:0}
+.bar strong{font:500 22px/28px Poppins,system-ui,sans-serif;letter-spacing:-.01em;display:block}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--group);box-shadow:0 12px 32px rgba(0,0,0,.14),0 0 0 1px var(--sep);padding:12px 16px;border-radius:12px;font-size:15px;line-height:20px;width:max-content;max-width:min(520px,calc(100vw - 32px));z-index:6}
+dialog{border:0;border-radius:16px;padding:12px;width:min(96vw,900px);background:var(--group);color:var(--label)}dialog[open]{display:grid;gap:10px}dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog img{width:100%;max-height:70vh;object-fit:contain;display:block;border-radius:8px}
+.sheet{max-width:880px;margin:0 auto;display:grid;gap:24px;width:100%}
+.shot{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sb{justify-content:space-between}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:1024px){#v-dealer{max-width:1280px;grid-template-columns:minmax(0,1fr) 400px;column-gap:24px}#v-dealer>*{grid-column:1}#v-dealer>#nums{grid-column:2;grid-row:1/span 12;align-self:start;position:sticky;top:16px}}
+.tile{display:flex;flex-direction:column;gap:4px;min-height:104px;padding:16px;border-radius:16px;background:var(--group)}
+.tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile strong,.tile em,.tile .field{margin-top:auto}
+.tile strong{font:500 22px/28px Poppins,system-ui,sans-serif;letter-spacing:-.01em}
+.tile em{font-style:normal;font-size:15px;color:var(--label3)}
+.steps{list-style:none;margin:0;padding:16px 8px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--group);border-radius:16px}
+.steps li{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;font-size:13px;line-height:16px;color:var(--label3);padding:0 4px}
+.steps li::before{content:"";position:absolute;top:13px;left:calc(-50% + 20px);width:calc(100% - 40px);height:2px;background:var(--fillp)}.steps li:first-child::before{display:none}
+.steps li.d::before,.steps li.c::before{background:var(--green)}
+.steps b{position:relative;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:var(--group);box-shadow:inset 0 0 0 2px var(--fillp)}
+.steps li.d{color:var(--label2)}.steps li.d b{background:var(--green);color:#fff;box-shadow:none}
+.steps li.c{color:var(--label);font-weight:600}.steps li.c b{background:var(--tint);color:#fff;box-shadow:0 0 0 4px var(--tintfill)}
+.group>li.off{display:flex;align-items:center;gap:12px}.off>span:first-child{flex:1;min-width:0}.off label{display:flex;align-items:center;gap:6px;color:var(--label2)}.group>li.pay{flex-wrap:wrap}.pay .field{flex:1 1 180px;max-width:none}.pay .pin{width:96px}
+.pin{width:64px;height:36px;border:0;border-radius:10px;background:var(--fill);padding:0 8px;text-align:right}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;width:100%;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.group>li.plr{display:grid;grid-template-columns:72px minmax(0,1fr) 112px auto;gap:8px;padding-right:16px;align-items:center}.plr .field{max-width:none}.plr .pin{width:100%}.plr.l3 .field{color:var(--label3)}.plr label{display:flex;align-items:center;gap:6px}
+@media(max-width:560px){.group>li.plr{grid-template-columns:minmax(0,1fr) 112px}.plr>span:first-child{grid-column:1/-1}}
+.ido{flex:1;margin:0}.ido summary{display:flex;justify-content:space-between;gap:12px;color:inherit;font-size:inherit}.ido ul{display:block;padding:0;width:100%}.ido summary>span:first-child::after{content:" \25BE";color:var(--label2)}.ido[open] summary>span:first-child::after{content:" \25B4"}.ido li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--label2)}
+.group>li.xadd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xadd .field{flex:1 1 160px;max-width:none;background:none;border-radius:0;padding:0;outline:0}
+@media(min-width:561px){.xadd .field+.field{border-left:1px solid var(--sep);padding-left:12px}}
+.kv s{color:var(--label3);margin-right:6px}.kv .badge{margin-top:4px}.kv strong{font-weight:600;color:var(--label)}
+.drow{display:flex;align-items:center;gap:8px}.drow .frow{flex:1;min-width:0}
+#cal{width:min(calc(100vw - 32px),384px);padding:0;border-radius:20px;box-shadow:0 20px 48px rgba(16,24,40,.24)}#cal::backdrop{background:rgba(18,18,22,.28)}
+.calw{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px}.calw button:disabled{opacity:.35;cursor:not-allowed}
+.calh{display:flex;align-items:center;gap:8px}.calh div{flex:1;display:flex;justify-content:center;align-items:center;gap:8px;min-width:0}
+.calh strong,.calh select{font:600 16px/22px Poppins,system-ui,sans-serif;color:var(--label)}.calh select{border:0;border-radius:12px;background:var(--group);box-shadow:0 0 0 1px var(--sep);padding:6px 8px;min-width:0}
+@media(max-width:430px){.calh,.calh div{gap:4px}.calh select{padding:6px 2px}}
+.calb{flex:none;width:36px;height:36px;border:0;border-radius:12px;background:var(--group);box-shadow:0 0 0 1px var(--sep);font-size:18px;color:var(--label);cursor:pointer}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.calg span{padding:4px 0;font-size:15px;font-weight:700;color:var(--label3)}
+.calg button{aspect-ratio:1;border:0;border-radius:12px;background:none;font-size:15px;font-weight:600;color:var(--label);cursor:pointer}
+.calg button.t{background:var(--fill)}.calg button[aria-pressed=true]{background:var(--tint);color:#fff}
+.calf{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--sep);padding-top:14px}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+.side{display:none;position:fixed;top:0;left:0;bottom:0;width:248px;background:var(--group);border-right:1px solid var(--sep);overflow:auto;padding:16px 12px calc(16px + env(safe-area-inset-bottom,0px));flex-direction:column;gap:2px;z-index:7}
+body.dn .side{display:flex}
+.side .lock{padding:4px 10px 12px}.side .lock img{height:20px}
+.side .lk{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:8px;border:0;background:none;text-align:left;color:var(--label);text-decoration:none;font-size:15px;line-height:20px;cursor:pointer;width:100%}
+.side .lk:hover{background:var(--fill)}.side .lk[aria-current]{background:var(--fill);font-weight:600}
+.side .sg{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#4b0ea3;margin:14px 10px 4px}
+.side .sf{margin-top:auto;border-top:1px solid var(--sep);padding:12px 10px 0;display:grid;gap:2px}.side .sf strong{font:500 20px/26px Poppins,system-ui,sans-serif}
+.side .sx,#t-menu{display:none}
+.sec{scroll-margin-top:16px}
+@media(min-width:900px){body.dn{padding-left:272px}}
+@media(max-width:899px){body.dn #t-menu{display:inline-flex}.side{box-shadow:0 0 0 100vmax rgba(0,0,0,0);transform:translateX(-100%);transition:transform .25s ease}body.dopen .side{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}.side .sx{display:inline-flex;align-self:flex-end}}
+@media(prefers-reduced-motion:reduce){.side{transition:none}}
+.hint.need{display:grid;gap:8px}.need ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.need li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#sm{width:min(96vw,560px);padding:0}#sm>div{display:grid;gap:14px;padding:20px}#sm label{display:grid;gap:4px}#sm .field{max-width:none}#sm textarea.field{height:auto;padding:12px;resize:vertical;line-height:22px}
+@media(max-width:1023px){.cols{grid-template-columns:minmax(0,1fr);gap:20px}.stage{position:static}.stage img.ph{height:auto;min-height:0;aspect-ratio:16/10}
+ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}}
+@media(max-width:560px){.views img{width:64px;height:42px}h1{font-size:28px;line-height:34px;letter-spacing:-.015em}.extra{padding-left:0}.acts .btn{flex:1 1 100%}.frow span{flex-basis:96px}.ord{grid-template-columns:56px minmax(0,1fr) auto}.seg a{padding:0 10px}
+ .steps{grid-template-columns:1fr;gap:10px;padding:16px}.steps li{grid-template-columns:28px 1fr;justify-items:start;align-items:center;text-align:left;gap:12px;font-size:15px;line-height:20px;padding:0}
+ .steps li::before{top:-9px;left:13px;width:2px;height:8px}}
+</style>
+
+<nav class="side" id="side" aria-label="Dealer"></nav>
+<div id="pv" role="status" hidden><span>You are seeing what the customer sees.</span><a class="btn fill s" href="#dealer">Back to dealer view</a></div>
+<div class="wrap">
+ <div class="top">
+  <nav class="seg" aria-label="Views"><a href="#build" id="t-build">Configure</a><a href="#sheet" id="t-sheet">Build sheet</a></nav>
+  <div class="proto"><span class="badge">Prototype</span><button class="btn plain s" data-act="menu" id="t-menu" aria-controls="side">Menu</button><a class="btn plain s" href="#customers" id="t-dealer">Dealer view</a><button class="btn plain s" data-act="reset">Start over</button></div>
+ </div>
+ <div id="v-build" class="cols">
+  <figure class="stage"><div class="phw"><img class="ph" id="ph" alt=""><button class="chev l" data-step="-1" aria-label="Previous view">‹</button><button class="chev r" data-step="1" aria-label="Next view">›</button></div><figcaption class="fn l2" id="cap"></figcaption><div class="views" id="views" aria-label="Views"></div></figure>
+  <div class="pane">
+   <header class="head"><div class="lock"><img id="hlogo" alt="Fjord"><span>Miami</span></div><h1>440 open</h1><div id="sub" class="head"></div></header>
+   <div id="secs" class="pane"></div>
+  </div>
+ </div>
+ <div id="v-sheet" class="sheet" hidden></div>
+ <div id="v-customers" class="sheet" hidden></div>
+ <div id="v-pricelist" class="sheet" hidden></div>
+ <div id="v-plan" class="sheet" hidden></div>
+ <div id="v-dealer" class="sheet" hidden></div>
+</div>
+<div class="bar" id="bar"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="dlg" aria-label="Picture"><img id="dimg" alt=""><p class="fn l2" id="dcap"></p><button class="btn" data-act="close">Close</button></dialog>
+<dialog id="cal" aria-label="Choose the delivery date"></dialog>
+<dialog id="sm" aria-labelledby="smh"></dialog>
+
+<script>
+const DATA=/*DATA*/;
+const COPY=/*COPY*/;
+const LOGO='/*LOGO*/',GAL=/*GAL*/;
+const FONTS=/*FONTS*/;
+const SHIP='Shipping and documents',CSEC=DATA.filter(s=>s.name!==SHIP); // the dealer owns shipping and documents
+const RATE=1.1081,RATEDAY='12 Nov 2026'; // ECB euro reference rate. shortcut: fixed figure, wire to the daily ECB feed in the product
+const STAGE={'Hull':'hero2','Deck and cockpit':'bow','Exterior modules':'bow','Navigation and instruments':'helm','Layout and interior':'cabin','Upholstery and wood':'cabin'};
+// Figures from Fjord's public 440 open brochure.
+const SPEC=[['Length overall','13.79 m (45 ft 3 in)'],['Hull length','12.15 m'],['Beam','3.99 m'],['Draft, maximum','1.17 m'],['Engines','2 x Volvo Penta D6-340'],['Fuel tank','900 l'],['Water tank','335 l'],['CE category','B, 12 persons'],['Lower deck','Layout A1 with guest cabin B1','low_a1'],['Deck modules','D1, E1 and F1','deck_std']];
+const SWATCH=[['Navy blue','#1f2f4a'],['Ice blue','#a9c4d6'],['Graphite gray','#4a4d52'],['Sand','#c9b79c'],['Black','#16171c']];
+// pick: cards choose the layout.
+const PLANS={'Layout and interior':{pick:1,cards:[['','low_a1','A1 Standard','Master cabin, lobby and head as the boat comes.'],['XL1002','low_a2','A2 Sofa lobby','Small sofa with a 35 l drawer fridge. 2 wardrobes and a sliding cabin door.'],['XL1003','low_a3','A3 Galley','Cooktop, 49 l fridge and sink. 1 wardrobe and sideboards.'],['XL1004','low_a4','A4 Galley and wardrobes','Cooktop, 49 l fridge and sink. 2 wardrobes and a sliding cabin door.']]},
+ 'Exterior modules':{pick:1,cards:[['','deck_std','Standard','D1, E1 and F1'],['XM1001','deck_d2','Galley D2','D2, E1 and F1'],['XM1002,XM3001','deck_d3f2','Galley D3, lounge F2','D3, E1 and F2']]}};
+// A card holds zero or more codes; it is on when exactly its codes are picked out of all codes on the section's cards.
+const cc=c=>c?c.split(','):[],pg=p=>p.cards.flatMap(x=>cc(x[0])),pon=(p,c)=>pg(p).every(x=>!!S.sel[x]===cc(c).includes(x));
+const BASE={code:'F25B.26',name:'Fjord 440 open, as per standard specification',price:779900};
+const ENGINE='XC2010'; // preselected upgrade over the standard D6-340
+//LOGIC
+// First two groups are stated in the sheet ("not with"); the rest are inferred pick-one groups.
+const PICK=[['XW2000','XW2010'],['XW7000','XW7001'],
+ ['XA1001','XA1002'],['XA2001','XA2002'],['XB8911','XB8920'],['XB9010','XB9020'],['XD1002','XD1012'],
+ ['XL1002','XL1003','XL1004'],['XM1001','XM1002'],['XM9000','XM9005'],['XM9010','XM9015'],['XM9020','XM9025'],
+ ['XU1021','XU1022','XU1023'],['XM8006','XM8007'],['XV2035','XV2036']];
+// F2 replaces the standard F1 layout; D3 replaces D1 and D2.
+const CLASH=[['XM3001','XW5000'],['XM3001','XM8005'],['XM3001','XM8006'],['XM3001','XM8007'],['XM1002','XM9000'],['XM1002','XM9005']];
+// Any one of the listed codes satisfies the rule.
+const REQ={XB3511:['XB3502'],XD3300:['XD3001'],XD6010:['XD6001'],XN2002:['XN2001'],XM9010:['XM1002'],XM9015:['XM1002'],XD2001:['XD1002','XD1012']};
+function rivals(c){const r=new Set();PICK.forEach(g=>{if(g.includes(c))g.forEach(x=>x!==c&&r.add(x))});CLASH.forEach(([a,b])=>{if(a===c)r.add(b);if(b===c)r.add(a)});return [...r]}
+function unmet(sel,c){const n=REQ[c];return n&&!n.some(x=>sel[x])?n:null}
+// Toggles c. A requirement is never added for the customer: the unmet codes come back in needs and nothing changes.
+function apply(sel,c){
+ const out={added:[],removed:[],needs:[]};
+ if(sel[c]){delete sel[c];out.removed.push(c)}
+ else{const n=unmet(sel,c);if(n){out.needs=n;return out}
+  rivals(c).forEach(r=>{if(sel[r]){delete sel[r];out.removed.push(r)}});sel[c]=1;out.added.push(c)}
+ for(let again=true;again;){again=false;for(const k of Object.keys(sel))if(unmet(sel,k)){delete sel[k];out.removed.push(k);again=true}}
+ return out}
+const MON='January February March April May June July August September October November December'.split(' ');
+const longDate=(y,m,d)=>`${MON[m]} ${d}, ${y}`;
+const parseLong=s=>{const x=/^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/.exec(s||''),m=x?MON.indexOf(x[1]):-1;return m<0?null:[+x[3],m,+x[2]]};
+const calCells=(y,m)=>[...Array(new Date(y,m,1).getDay()).fill(0),...Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>i+1)]; // 0 = blank before day 1, week starts Sunday
+const pct=v=>Math.min(Math.max(+v||0,0),100);
+// lines: [[key, list price]]; ld: {key: percent off that line}; cd: percent off the subtotal. Whole euros.
+const offer=(lines,ld,cd)=>{const rows=lines.map(([k,p])=>{const d=pct(ld[k]);return {k,price:p,pct:d,net:Math.round(p*(1-d/100))}}),
+ list=rows.reduce((t,r)=>t+r.price,0),sub=rows.reduce((t,r)=>t+r.net,0),off=Math.round(sub*pct(cd)/100);
+ return {rows,list,lineOff:list-sub,sub,cdp:pct(cd),off,total:sub-off}};
+// How long ago, for the dealer's customer activity.
+const ago=(t,now)=>{const m=Math.floor((now-t)/6e4),u=(n,w)=>n+' '+w+(n===1?'':'s')+' ago';return !t?'':m<1?'Just now':m<60?u(m,'minute'):m<1440?u(Math.floor(m/60),'hour'):new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+// Payment schedule. pay: [{label,kind:'pct'|'amt',v}], at most 6 lines, whole euros. When every line is a percent and they add to 100, the last line takes the rounding.
+const sched=(pay,total)=>{const rows=(pay||[]).slice(0,6).map(p=>({label:p.label||'',kind:p.kind==='amt'?'amt':'pct',v:p.v,date:p.date||'',amount:p.kind==='amt'?Math.max(Math.round(+String(p.v).replace(/[^\d.]/g,'')||0),0):Math.round(total*pct(p.v)/100)}));
+ if(rows.length&&rows.every(r=>r.kind==='pct')&&Math.abs(rows.reduce((t,r)=>t+pct(r.v),0)-100)<1e-9)rows[rows.length-1].amount=total-rows.slice(0,-1).reduce((t,r)=>t+r.amount,0);
+ const sum=rows.reduce((t,r)=>t+r.amount,0);return {rows,sum,rest:total-sum}};
+// Lock dates are ISO days. An option stays open on its date and locks the day after.
+const past=(d,today)=>!!d&&d<today;
+//END
+const HINT={XD6001:'XD3001',XM8003:'XD3001'};
+const IDX={};DATA.forEach(s=>s.items.forEach(i=>{IDX[i.code]=i;i.sec=s.name}));
+IDX.XW1005.input='colour';
+// Dealer master price list: overrides of builder items plus dealer-added options. A build keeps the list it was sent with (S.pl); unsent builds follow the master.
+// shortcut: this browser only, the product keeps the master list in the backend
+const ORIG=Object.fromEntries(Object.values(IDX).map(i=>[i.code,[i.name,i.price]]));
+let M={c:{},add:[]};try{M=Object.assign(M,JSON.parse(localStorage.getItem('f440m')||'{}'))}catch(e){}
+function applyPL(pl){for(const c in ORIG){const i=IDX[c],o=pl.c[c]||{};[i.name,i.price]=ORIG[c];if(o.name)i.name=o.name;if(o.price!=null&&o.price!=='')i.price=Math.max(Math.round(+o.price)||0,0);i.off=!!o.off;i.ren=!!o.name}
+ DATA.forEach(s=>s.items=s.items.filter(i=>!i.dl));for(const c in IDX)IDX[c].dl&&delete IDX[c];
+ pl.add.forEach(a=>{const s=DATA.find(x=>x.name===a.sec);if(!s)return;const i={code:a.code,name:a.name,price:Math.max(Math.round(+a.price)||0,0),dl:1,ren:1,sec:a.sec};s.items.push(i);IDX[a.code]=i})}
+const plOf=s=>s.pl||M,snap=()=>JSON.parse(JSON.stringify(M));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=n=>'€'+n.toLocaleString('en-US');
+const dm=n=>dcur==='USD'?'$'+Math.round(n*RATE).toLocaleString('en-US'):eur(n); // dealer Numbers only; offer lines and the builder order stay in euros
+const money=n=>S.cur==='USD'?'$'+Math.round(n*RATE).toLocaleString('en-US'):eur(n); // customer and sheet
+const cn=c=>!IDX[c].ren&&(COPY[c]||{}).title||IDX[c].name; // customer wording; the dealer keeps builder names
+const short=c=>{const n=cn(c);return n.length>46?n.slice(0,44)+'…':n};
+const isPick=c=>c===ENGINE||PICK.some(g=>g.includes(c));
+const phone=()=>matchMedia('(max-width:1023px)').matches;
+const fresh=()=>({sel:{[ENGINE]:1},val:{},cust:{},ref:Array.from({length:6},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join(''),status:'Preliminary',prices:false,cur:'EUR',deliv:'',ev:{},secv:{},disc:'',cdisc:'',ld:{},extra:[],lv:0,lvn:0,la:0,pay:[],lock:{},ls:0});
+let S=fresh();
+try{Object.assign(S,JSON.parse(localStorage.getItem('f440')||'{}'))}catch(e){}
+const prune=()=>{applyPL(plOf(S));Object.keys(S.sel).forEach(c=>IDX[c]&&!IDX[c].off||delete S.sel[c])};prune();
+// Every customer has their own build, kept by reference. shortcut: this browser only, the product keeps builds in the backend
+let ALL={};try{ALL=JSON.parse(localStorage.getItem('f440s')||'{}')||{}}catch(e){}
+const use=s=>{S=Object.assign(fresh(),s);prune()};
+const save=()=>{ALL[S.ref]=S;try{localStorage.setItem('f440',JSON.stringify(S));localStorage.setItem('f440s',JSON.stringify(ALL))}catch(e){}};
+const open=new Set(),accO=new Set(['std']),lo=new Set();let toastT,ask='',gone=null;
+// Shown next to the option the customer just changed, not in a floating message.
+const goneHTML=c=>gone&&gone.c===c?`<p class="hint" id="gone" role="status">Also removed: ${gone.rem.map(x=>esc(short(x))).join(', ')}. ${gone.rem.length>1?'They do':'It does'} not go with this change.</p>`:'';
+const chosen=()=>DATA.map(s=>[s.name,s.items.filter(i=>S.sel[i.code])]).filter(g=>g[1].length);
+const xprice=x=>Math.max(Math.round(+String(x.price).replace(/[^\d.]/g,'')||0),0);
+// What the customer pays: base, options and dealer-added items, after the dealer discounts.
+const deal=(s=S)=>offer([['BASE',BASE.price],...Object.keys(s.sel).filter(c=>IDX[c]).map(c=>[c,IDX[c].price]),...s.extra.map((x,j)=>['+'+j,xprice(x)])],s.ld,s.cdisc);
+const total=()=>BASE.price+Object.keys(S.sel).reduce((t,c)=>t+IDX[c].price,0);
+const needsVal=i=>(i.input==='colour'||i.input==='bw')&&!(S.val[i.code]||'').trim();
+const usdNote=()=>S.prices?`US dollar amounts are a reference conversion only, at the ECB reference rate of ${RATEDAY}: 1 euro = ${RATE} dollars. The final purchase price is based on euros.`:'';
+const curHTML=()=>S.prices?`<div class="seg" role="group" aria-label="Currency">${['EUR','USD'].map(c=>`<button data-cur="${c}" aria-pressed="${S.cur===c}">${c}</button>`).join('')}</div>`:'';
+const delivTxt=()=>(S.deliv||'').trim()?'Delivery: '+esc(S.deliv.trim())+'.':'Your dealer will confirm the delivery date.';
+const today=()=>new Date().toLocaleDateString('en-CA'); // local day as ISO
+const isoLong=d=>{const [y,m,x]=d.split('-').map(Number);return longDate(y,m-1,x)};
+// A date on the option wins over the date on its section.
+const lkd=c=>S.lock[c]||S.lock[IDX[c].sec]||S.lock['*']||'',lk=c=>past(lkd(c),today());
+const lkTxt=c=>lkd(c)?lk(c)?`Locked. Changes closed on ${isoLong(lkd(c))}.`:`Choose by ${isoLong(lkd(c))}.`:'';
+const choice=i=>i.input?'Color: '+((S.val[i.code]||'').trim()||'to be confirmed'):'';
+const subl=i=>[choice(i),lkTxt(i.code)].filter(Boolean).join('. ');
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)}
+
+function inputHTML(i){
+ const v=S.val[i.code]||'',id='in-'+i.code,nm=esc(cn(i.code)),dis=lk(i.code)?' disabled':'';
+ const sw=(list,sid)=>`<div class="sw"${sid?` id="${sid}" tabindex="-1"`:''} role="group" aria-label="Color for ${nm}">${list.map(([o,h])=>`<button data-sw="${i.code}" data-v="${o}" aria-pressed="${v===o}"${dis}><i style="background:${h}"></i>${o}</button>`).join('')}</div>`;
+ if(i.input==='bw')return sw([['Black','#16171c'],['White','#fff']],id);
+ if(i.input==='lang')return `<input class="field" id="${id}" data-val="${i.code}" value="${esc(v)}" placeholder="Language, for example English" aria-label="Language for ${nm}"${dis}>`;
+ return sw(SWATCH)+`<input class="field" id="${id}" data-val="${i.code}" value="${esc(v)}" placeholder="Or a color from the Fjord color card" aria-label="Color for ${nm}"${dis}><p class="fn l2">Sample colors for this prototype. The Fjord color card decides the final color.</p>`}
+function rowHTML(i){
+ const c=i.code,on=!!S.sel[c],need=!on&&unmet(S.sel,c),cp=COPY[c]||{},L=lk(c);
+ const price=i.noprice?'<span class="badge">Price not listed</span>':S.prices?`<span class="num">+ ${money(i.price)}</span>`:'';
+ let x='';
+ if(cp.detail)x+=`<p class="l2">${esc(cp.detail)}</p>`;
+ if(lkTxt(c))x+=`<p class="l2 lkt">${lkTxt(c)}</p>`;
+ if(need){const rq='Requires '+need.map(n=>esc(cn(n))+(S.prices?' (+ '+money(IDX[n].price)+')':'')).join(' or ')+'.';
+  x+=ask===c?`<div class="hint" id="ask">${rq}${need.map(n=>`<button class="btn s" data-both="${n},${c}">Add both${need.length>1?', with '+esc(short(n)):''}</button>`).join('')}</div>`:`<p class="l2">${rq}</p>`}
+ x+=goneHTML(c);
+ if(i.includes)x+=`<details data-d="${c}"${open.has(c)?' open':''}><summary>What is included (${i.includes.length})</summary><ul>${i.includes.map(k=>`<li>${esc(k.name)}</li>`).join('')}</ul></details>`;
+ if(on&&i.input)x+=inputHTML(i);
+ if(on&&HINT[c]&&!S.sel[HINT[c]])x+=`<div class="hint">Fjord recommends the generator with this option.<button class="btn s" data-add="${HINT[c]}">Add generator</button></div>`;
+ const f=GAL['f_'+c],f2=GAL['f_'+c+'_2'];
+ return `<li class="opt${on?' on':''}${L?' lkd':''}${isPick(c)?' rad':''}${f?' pic':''}${f2?' pic2':''}" id="o-${c}">
+  <label><input type="checkbox" data-code="${c}"${on?' checked':''}${L?' disabled':''}><span class="tick" aria-hidden="true">✓</span>
+  <span>${esc(cn(c))}</span><span class="pr">${price}</span></label>${f?`<button class="ft${f.fit?' c':''}" data-zoom="f_${c}" aria-label="View picture: ${esc(cn(c))}"><img src="${f.src}" alt=""></button>`:''}${f2?`<button class="ft${f2.fit?' c':''}" data-zoom="f_${c}_2" aria-label="View second picture: ${esc(cn(c))}"><img src="${f2.src}" alt=""></button>`:''}${x?`<div class="extra">${x}</div>`:''}</li>`}
+// The standard engines are not on the price list; the row is the other half of the engine choice.
+const stdEngHTML=()=>`<li class="opt rad${S.sel[ENGINE]?'':' on'}"><label><input type="checkbox" data-stdeng${S.sel[ENGINE]?'':' checked'}${lk(ENGINE)?' disabled':''}><span class="tick" aria-hidden="true">✓</span>
+ <span>2 x Volvo Penta D6-340 engines</span><span class="pr"><span class="badge green">Included</span></span></label><div class="extra"><p class="l2">The standard engines, part of the base boat.</p>${lkTxt(ENGINE)?`<p class="l2 lkt">${lkTxt(ENGINE)}</p>`:''}</div></li>`;
+function plansHTML(s){const p=PLANS[s.name];if(!p)return '';
+ const cards=p.cards.filter(x=>!cc(x[0]).some(c=>IDX[c].off));
+ return `<div class="sec"><div class="plans${cards.length%2?'':' pick'}">${cards.map(([c,g,t,d])=>{const i=cc(c).reduce((a,x)=>a+IDX[x].price,0),on=pon(p,c);
+  return `<button data-plan="${c||'std'}" data-ps="${esc(s.name)}" data-zoom="${g}" aria-pressed="${on}"><img src="${GAL[g].src}" alt="${esc(GAL[g].cap)}"><strong>${t}</strong><span class="l2">${d}</span><span class="badge${on?' tint':''}">${on?'Selected':c?(S.prices?'+ '+money(i):'Option'):'Included'}</span></button>`}).join('')}</div>
+ ${(c=>c?`<p class="l2 lkt">${lkTxt(c)}</p>`:'')(pg(p).find(lkd))}${p.cards.map(x=>goneHTML(x[0])).join('')}${p.cards.some(x=>pon(p,x[0]))?'':'<p class="hint">Custom combination. Your choices below do not match one of these pictures.</p>'}
+ <p class="fn l2 gf">Pictures and drawings: Fjord 440 open brochure, marked preliminary by Fjord.${s.name==='Layout and interior'&&!S.sel.XL2002?' The pictures show guest cabin B2, which is an option below. Without it the boat comes with the standard guest cabin B1.':''}</p></div>`}
+const VIEWS=[['hero','Exterior'],['bow','Deck'],['helm','Helm'],['cabin','Cabin']];let view='hero';
+const stepView=n=>{const i=VIEWS.findIndex(v=>v[0]===view),L=VIEWS.length;setStage(VIEWS[i<0?(n>0?0:L-1):(i+n+L)%L][0])};
+document.addEventListener('keydown',e=>{if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!$('v-build').hidden&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.target.closest('.sw,[role=radiogroup]')){e.preventDefault();stepView(e.key==='ArrowLeft'?-1:1)}});
+function setStage(k){view=k;const g=GAL[k],ph=$('ph');
+ if(ph.dataset.k!==k){const n=ph.cloneNode();n.src=g.src;n.alt=g.cap;n.dataset.k=k;n.classList.toggle('plan',!!g.fit);ph.replaceWith(n);$('cap').textContent=g.cap}
+ $('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===k))}
+const accHTML=(k,name,q,body)=>`<details class="acc" data-ac="${k}"${accO.has(k)?' open':''}><summary data-acc="${esc(name)}"><h2>${esc(name)}</h2>${q?`<span class="cnt" aria-label="${q} selected">${q}</span>`:''}</summary><div>${body}</div></details>`;
+function render(){
+ const n=Object.keys(S.sel).filter(c=>IDX[c].sec!==SHIP).length,D=deal(),tot=S.prices?money(D.total):'';
+ $('sub').innerHTML=`<p class="sub l2">${S.prices?`From ${money(BASE.price)}. Builder list prices${S.cur==='USD'?', shown in US dollars':' in euros'}, excluding VAT.`:'Your dealer will confirm pricing for this build.'}</p><p class="deliv">${delivTxt()}</p>${curHTML()}${usdNote()?`<p class="fn l2">${usdNote()}</p>`:''}`;
+ $('secs').innerHTML=accHTML('std','Standard equipment',0,`<ul class="group">${SPEC.map(r=>kv(r[0],r[2]?`${r[1]}<button class="ft c" data-zoom="${r[2]}" data-big aria-label="Enlarge picture: ${r[0]}"><img src="${GAL[r[2]].src}" alt=""></button>`:r[1])).join('')}</ul><p class="fn l2 gf">Key figures from the Fjord 440 open brochure, marked preliminary by Fjord. The builder provides the full standard specification.</p>`)
+  +CSEC.map((s,j)=>{const rows=s.items.filter(i=>!i.off&&!(PLANS[s.name]&&PLANS[s.name].cards.some(x=>x[0]===i.code)));
+   return accHTML('s'+j,s.name,s.items.filter(i=>S.sel[i.code]).length,`${plansHTML(s)}${rows.length?`<ul class="group opts">${s.name==='Propulsion'?stdEngHTML():''}${rows.map(rowHTML).join('')}</ul>`:''}`)}).join('');
+ $('views').innerHTML=VIEWS.map(([k,l])=>`<button data-view="${k}" aria-pressed="${k===view}"><img src="${GAL[k].src}" alt=""><span>${l}</span></button>`).join('');
+ setStage(view);
+ $('bar').innerHTML=`<div><div><strong class="num">${tot||n+' option'+(n===1?'':'s')}</strong><div class="fn l2">${S.prices?`${n} option${n===1?'':'s'} selected. Total excluding VAT${D.total<D.list?', with your dealer discount':''}.`:'Selected so far'}</div></div>
+  <a class="btn fill" href="#sheet">Review build sheet</a></div>`;
+ renderSheet();renderDealer();save();renderCustomers();renderPL();renderPlan();renderSide()}
+const kv=(a,b)=>`<li class="kv"><span>${a}</span><span class="num l2">${b}</span></li>`;
+const payNote=r=>[r.kind==='pct'&&pct(r.v)+'% of the total',r.date&&'Due '+r.date].filter(Boolean).join('. ');
+const two=(n,x)=>esc(n)+(x?`<br><span class="fn l2">${esc(x)}</span>`:'');
+const sec=(h,rows,f,c,id)=>`<section class="sec"${id?` id="${id}"`:''}><p class="fn l2 gh">${h}</p><ul class="group${c?' '+c:''}">${rows}</ul>${f?`<p class="fn l2 gf">${f}</p>`:''}</section>`;
+function renderSheet(){
+ const miss=Object.keys(S.sel).map(c=>IDX[c]).filter(needsVal),sent=S.status==='Submitted',cu=S.cust,dis=sent?' disabled':'';
+ const D=deal(),R=Object.fromEntries(D.rows.map(r=>[r.k,r])),nd=D.rows.filter(r=>r.pct&&r.price).length,xs=S.extra.reduce((t,x)=>t+xprice(x),0);
+ const P=sched(S.pay,D.total);
+ const cell=r=>r.pct&&r.price?`<s>${money(r.price)}</s><strong>${money(r.net)}</strong><br><span class="badge green">Dealer discount ${r.pct}%</span>`:money(r.price);
+ const pr=i=>i.noprice?'Price not listed':S.prices?cell(R[i.code]):'';
+ const chg=[S.extra.length&&`${S.extra.length} item${S.extra.length===1?'':'s'} added`,S.prices&&nd&&`${nd} price${nd===1?'':'s'} discounted`,S.prices&&D.off&&`${D.cdp}% discount on the total`].filter(Boolean);
+ const std=DATA.flatMap(s=>s.items.filter(i=>i.std)),hero=GAL[S.sel.XA1001||S.sel.XA1002?'hero2':'hero'];
+ $('v-sheet').innerHTML=`
+ <img class="shot" src="${hero.src}" alt="${esc(hero.cap)}">
+ <div class="head"><div class="acts sb"><div class="lock"><img src="${LOGO}" alt="Fjord"><span>Miami</span></div><span class="badge ${sent?'green':'orange'}">${S.status}</span></div>
+  <h1>${sent?'Build sheet':'Preliminary build sheet'}</h1>${curHTML()}</div>
+ <ul class="group">${kv('Model','Fjord 440 open')}${kv('Reference',S.ref)}${kv('Date',new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}))}${kv('Dealer','Fjord Miami')}${kv('Delivery',(S.deliv||'').trim()?esc(S.deliv.trim()):'To be confirmed by your dealer')}</ul>
+ ${sec('Your details',`<li><label class="frow"><span>Name</span><input id="cu-name" data-cust="name" value="${esc(cu.name)}" autocomplete="name" placeholder="Required"${dis}></label></li>
+   <li><label class="frow"><span>Email</span><input id="cu-email" data-cust="email" type="email" value="${esc(cu.email)}" autocomplete="email" placeholder="Required"${dis}></label></li>
+   <li><label class="frow"><span>Boat name</span><input data-cust="boat" value="${esc(cu.boat)}" placeholder="Optional"${dis}></label></li>`)}
+ ${chg.length?`<div class="hint chg" id="chg" role="status"><span class="badge green">Updated</span><strong>Your dealer updated this build sheet</strong><span>${chg.join(', ')}. Each change is marked below.</span></div>`:''}
+ ${miss.length&&!sent?`<div class="hint need" role="status"><strong>Choose ${miss.length===1?'a color':miss.length+' colors'} for ${miss.length===1?'this option':'these options'}</strong><span>Select ${miss.length===1?'it':'an option'} to choose ${miss.length===1?'the':'its'} color. You can also send without ${miss.length===1?'it':'them'} and confirm ${miss.length===1?'the color':'the colors'} with your dealer.</span><ul>${miss.map(i=>`<li><button class="btn s" data-go="${i.code}">${esc(cn(i.code))}</button>${lkd(i.code)?`<span class="fn l2">Due ${isoLong(lkd(i.code))}</span>`:''}</li>`).join('')}</ul></div>`:''}
+ ${sec('Base boat',kv(two(BASE.name,S.sel[ENGINE]?'':'With the standard 2 x Volvo Penta D6-340 engines'),S.prices?cell(R.BASE):''))}
+ ${chosen().map(g=>sec(g[0]===SHIP?'Shipping and documents, added by your dealer':esc(g[0]),g[1].map(i=>kv(two(cn(i.code),subl(i)),pr(i))).join(''),'',g[0]===SHIP?'dlr':'')).join('')}
+ ${S.extra.length?sec('Added by your dealer',S.extra.map(x=>kv(esc(x.name),xprice(x)?S.prices?money(xprice(x)):'':'Included')).join(''),'','dlr'):''}
+ ${sec('Included documents',std.map(i=>kv(two(i.name,S.val[i.code]?'Language: '+S.val[i.code]:''),'Included')).join(''))}
+ ${sec('Total',S.prices?kv('Base boat',money(BASE.price))+kv('Options',money(total()-BASE.price))+(S.extra.length?kv('Added by your dealer',money(xs)):'')
+   +(D.total<D.list?kv('List total',money(D.list))+(D.lineOff?kv('Item discounts','−'+money(D.lineOff)):'')+(D.off?kv(`Dealer discount, ${D.cdp}%`,'−'+money(D.off)):''):'')
+   +`<li class="kv total"><span>Total, excluding VAT</span><span class="num">${money(D.total)}</span></li>`+(D.total<D.list?`<li class="kv"><span><strong>Total savings</strong></span><span class="num"><strong>${money(D.list-D.total)}</strong></span></li>`:''):'<li>Your dealer will confirm pricing for this build.</li>',
+  (S.prices?'Prices are builder list prices, excluding VAT, from the Fjord 440 open 2026 offer sheet. '+(chg.length?'Discounts and added items are set by your dealer. ':'')+usdNote()+' ':'')+'Your dealer confirms the final price, delivery and taxes. This build sheet is not an order.')}
+ ${S.prices&&P.rows.length?sec('Payment schedule',P.rows.map((r,j)=>kv(two(r.label.trim()||'Payment '+(j+1),payNote(r)),money(r.amount))).join('')+(P.rest?kv(P.rest>0?'Due at delivery':'Over the total',money(Math.abs(P.rest))):''),'Set by your dealer.'):''}
+ <div class="acts">${sent
+  ?'<button class="btn" data-act="edit">Change my build</button><button class="btn" data-act="pdf">Download PDF</button><p class="fn l2">Prototype: nothing has been sent. In the product, your dealer receives this build sheet and prepares your agreement in EasySign.</p>'
+  :'<button class="btn fill" data-act="send">Send to dealer</button><a class="btn" href="#build">Back to options</a><button class="btn" data-act="pdf">Download PDF</button><p class="sub" id="sendmsg" role="alert" style="color:var(--red)"></p>'}</div>`}
+function renderDealer(){
+ const cu=S.cust,sent=S.status==='Submitted',tot=total(),d=Math.min(Math.max(+S.disc||0,0),100),cost=Math.round(tot*(1-d/100)),D=deal(),P=sched(S.pay,D.total);
+ const nm=k=>k==='BASE'?BASE.name:IDX[k].name;const T=(k,h)=>dtab===k?h:'';
+ const nopt=DATA.reduce((n,s)=>n+s.items.length,0);
+ const seen=Object.keys(S.ev).filter(c=>IDX[c]&&!S.sel[c]).sort((a,b)=>IDX[b].price-IDX[a].price);
+ const secs=Object.entries(S.secv).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const steps=STG.map(x=>x[0]==='build'?'Boat in build':x[1]),at=STG.findIndex(x=>x[0]===stage(S));
+ const row=(c,n,x,p)=>`<li class="ord"><span class="fn l2">${c}</span><span>${two(n,x)}</span><span class="num l2">${p}</span></li>`;
+ const all=Object.keys(S.sel).map(c=>IDX[c]).concat(DATA.flatMap(s=>s.items.filter(i=>i.std)));
+ const who=(cu.name||'').trim()?esc(cu.name)+((cu.email||'').trim()?', '+esc(cu.email):''):'The customer has not added a name or email yet.';
+ $('v-dealer').innerHTML=`
+ <div class="head"><a class="btn plain s back" href="#customers">‹ Customers</a><p class="fn l2">Dealer view. The customer never sees this page.</p>
+  ${(cu.name||'').trim()?`<h1>${esc(cu.name)}</h1><p class="sub l2">Fjord 440 open. Reference ${S.ref}${(cu.email||'').trim()?'. '+esc(cu.email):''}</p>`:`<h1>Fjord 440 open</h1><p class="sub l2">Reference ${S.ref}. ${who}</p>`}
+  <div class="acts"><button class="btn fill s" data-act="dsend">Send to customer</button><a class="btn tinted s" href="#sheet">See what the customer sees</a><select class="field" id="stg" aria-label="Build sheet status" style="width:auto"><option value="">${STG.find(x=>x[0]===stage(Object.assign({},S,{stage:''})))[1]}</option><option value="confirmed"${S.stage==='confirmed'?' selected':''}>Confirmed</option><option value="build"${S.stage==='build'?' selected':''}>Boat in build</option></select></div></div>
+ <section class="sec"><ol class="steps">${steps.map((x,j)=>`<li class="${j<at?'d':j===at?'c':''}"${j===at?' aria-current="step"':''}><b aria-hidden="true">${j<at?'✓':j+1}</b><span>${x}${j<at?'<span hidden>, done</span>':''}</span></li>`).join('')}</ol>
+  <p class="fn l2">Now: ${steps[at]}.${steps[at+1]?` Next: ${steps[at+1]}.`:''} The build sheet locks when both parties have signed.</p></section>
+ <div class="seg dtabs" role="group" aria-label="Dealer view sections">${DT.map(([k,l])=>`<button data-dt="${k}" aria-pressed="${dtab===k}">${l}</button>`).join('')}</div>
+ ${T('offer',`<section class="sec" id="offer"><p class="fn l2 gh">Options the customer chose, and your offer</p><ul class="group">
+  <li class="off"><span>Overall discount to the customer<span class="fn l2" style="display:block">On the whole build. Each option below can also have its own discount.</span></span><label><input class="pin" id="cdisc" inputmode="decimal" value="${esc(S.cdisc)}" placeholder="0" aria-label="Overall discount to the customer on the whole build, in percent"> %</label></li>
+  ${D.rows.filter(r=>r.price&&r.k[0]!=='+').map(r=>`<li class="off"><span>${two(nm(r.k),eur(r.price)+(r.pct?' list, '+eur(r.net)+' after discount':''))}</span><label><input class="pin" data-ld="${r.k}" inputmode="decimal" value="${esc(S.ld[r.k]||'')}" placeholder="0" aria-label="Discount in percent: ${esc(nm(r.k))}"> %</label></li>`).join('')}
+  ${S.extra.map((x,j)=>`<li class="off xadd"><input class="field" data-xn="${j}" value="${esc(x.name)}" aria-label="Added item ${j+1}, name"><input class="field" data-xp="${j}" inputmode="decimal" value="${esc(x.price)}" placeholder="Price in euros, leave blank if no extra charge" aria-label="Added item ${j+1}, price in euros"><span class="badge orange">Added by you</span><button class="btn s" data-xdel="${j}" aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('')}
+  <li class="xadd"><input class="field" id="xn" value="${esc(xd.n)}" placeholder="Item or feature to add" aria-label="Item or feature to add"><input class="field" id="xp" inputmode="decimal" value="${esc(xd.p)}" placeholder="Price in euros, leave blank if no extra charge" aria-label="Price in euros, leave blank if no extra charge"><button class="btn s" data-act="xadd">Add item</button></li>
+  ${kv('List total',eur(D.list))}${D.lineOff?`<li class="kv"><details class="lockd ido" data-lo="ido"${lo.has('ido')?' open':''}><summary><span>Item discounts</span><span class="num l2">−${eur(D.lineOff)}</span></summary><ul>${D.rows.filter(r=>r.pct&&r.price).map(r=>`<li><span>${esc(nm(r.k))}, ${r.pct}%</span><span class="num l2">−${eur(r.price-r.net)}</span></li>`).join('')}</ul></details></li>`:''}${D.off?kv(`Overall discount to the customer, ${D.cdp}%`,'−'+eur(D.off)):''}
+  <li class="kv total"><span>Customer total, excluding VAT</span><span class="num">${eur(D.total)}</span></li></ul>
+  <p class="fn l2 gf">The customer sees each discount and added item marked on the build sheet, with a breakdown of the offer.</p></section>`)}
+ ${T('pay',`<section class="sec" id="pay"><p class="fn l2 gh">Payment schedule</p><ul class="group">
+  ${S.pay.slice(0,6).map((p,j)=>`<li class="off pay"><input class="field" data-pl="${j}" value="${esc(p.label)}" placeholder="For example, due upon signing" aria-label="Payment ${j+1}, label"><input class="pin" data-pv="${j}" inputmode="decimal" value="${esc(p.v)}" placeholder="0" aria-label="Payment ${j+1}, ${p.kind==='amt'?'amount in euros':'percent of the total'}"><div class="seg" role="group" aria-label="Payment ${j+1}, percent or amount">${[['pct','%','Percent of the total'],['amt','€','Fixed amount in euros']].map(([k,l,a])=>`<button data-pk="${j}" data-v="${k}" aria-pressed="${P.rows[j].kind===k}" aria-label="${a}">${l}</button>`).join('')}</div><span class="num l2">${eur(P.rows[j].amount)}</span><button class="btn s" data-act="cal" data-pd="${j}" aria-haspopup="dialog" aria-label="Payment ${j+1}, due date">${esc(p.date||'Date')}</button><button class="btn s" data-pdel="${j}" aria-label="Remove payment ${j+1}">Remove</button></li>`).join('')}
+  ${S.pay.length<6?'<li class="xadd"><button class="btn s" data-act="padd">Add payment line</button></li>':''}
+  ${P.rows.length?kv('Scheduled',eur(P.sum))+kv(P.rest<0?'Over the customer total':'Due at delivery',eur(Math.abs(P.rest))):''}</ul>
+  <p class="fn l2 gf">Up to 6 lines, each a percent of the customer total or a fixed amount in euros, with a due date from the calendar. The customer sees the schedule on the build sheet and in the PDF.</p></section>`)}
+ ${T('offer',`<section class="sec" id="lock"><p class="fn l2 gh">Final day to change options</p><ul class="group">
+  <li><label class="frow sb"><span><strong>All options</strong></span>${lkBtn('*','all options')}</label></li>
+  <li><details class="lockd" data-lo="s"${lo.has('s')?' open':''}><summary>Or set a date per section or option (${Object.keys(S.lock).filter(k=>k!=='*').length} set)</summary><ul>${CSEC.map((s,j)=>`<li><label class="frow sb"><span>${esc(s.name)}</span>${lkBtn(s.name,s.name)}</label>
+   <details class="lockd" data-lo="${j}"${lo.has(''+j)?' open':''}><summary>Dates per option (${s.items.filter(i=>S.lock[i.code]).length} set)</summary><ul>${s.items.map(i=>`<li><label class="frow sb"><span>${esc(i.name)}</span>${lkBtn(i.code,i.name)}</label></li>`).join('')}</ul></details></li>`).join('')}</ul></details></li></ul>
+  <p class="fn l2 gf">The customer can change an option up to and including its date. From the next day it is locked and marked as locked. Set one date for all options, or a date per section or per option. The most specific date wins.</p></section>`)}
+ ${T('ship',sec(SHIP,DATA.find(s=>s.name===SHIP).items.map(i=>`<li><label class="frow sb"><span>${two(i.name,i.std?'':i.noprice?'Price not listed':eur(i.price))}</span>${i.std?'<span class="badge green">Included</span>':`<input type="checkbox" class="switch" data-code="${i.code}"${S.sel[i.code]?' checked':''}>`}</label>${i.input&&(i.std||S.sel[i.code])?inputHTML(i):''}</li>`).join(''),
+  'Only you set these. What you switch on is added to the customer total and the build sheet.'))}
+ ${T('offer',`<section class="sec" id="nums"><div class="acts sb gh"><p class="fn l2">Numbers</p><div class="seg" role="group" aria-label="Currency of the numbers">${['EUR','USD'].map(c=>`<button data-dcur="${c}" aria-pressed="${dcur===c}">${c}</button>`).join('')}</div></div>
+  ${dcur==='USD'?`<p class="fn" style="margin:0 0 12px"><strong>US dollars are converted at today's ECB reference rate (${RATEDAY}): 1 euro = ${RATE} dollars. The builder invoices in euros.</strong></p>`:''}
+  <div class="tiles">
+   <div class="tile"><span class="fn l2">List total, excluding VAT</span><strong class="num">${dm(tot)}</strong></div>
+   <div class="tile"><span class="fn l2">Customer total, excluding VAT</span><strong class="num">${dm(D.total)}</strong></div>
+   <div class="tile"><span class="fn l2">Discounts to the customer</span><strong class="num">${D.lineOff+D.off?'−'+dm(D.lineOff+D.off):dm(0)}</strong></div>
+   <div class="tile"><span class="fn l2">Added by you</span><strong class="num">${dm(D.list-tot)}</strong></div>
+   <div class="tile"><span class="fn l2">Your builder discount, %</span><input class="field" id="disc" inputmode="decimal" value="${esc(S.disc)}" placeholder="0" aria-label="Your builder discount in percent"></div>
+   <div class="tile"><span class="fn l2">Your cost</span>${d?`<strong class="num">${dm(cost)}</strong>`:'<em>Enter your builder discount to see this</em>'}</div>
+   <div class="tile"><span class="fn l2">Margin on this offer</span>${d?`<strong class="num">${dm(D.total-cost)}</strong><span class="fn l2" id="mpct">${D.total?((D.total-cost)/D.total*100).toFixed(1):'0'}% of the customer total</span>`:'<em>Enter your builder discount to see this</em>'}</div>
+  </div>
+  <p class="fn l2 gf">The customer never sees your builder discount, your cost or your margin. The margin is the customer total less your cost; items you added count at their price. The builder discount is yours to enter. The Fjord sheet has the discount fields but no figure. ${dcur==='USD'?'':'Figures in euros.'}</p></section>`)}
+ ${T('act',sec('Customer activity',kv('Last visit to the build sheet',S.lv?ago(S.lv,Date.now()):'Not opened yet')+kv('Build sheet visits',S.lvn||0)+kv('Last change to the options',S.la?ago(S.la,Date.now()):'No changes yet'),'Prototype: counted in this browser. Opening the build sheet from this page does not count as a customer visit.'))}
+ ${T('act',sec('Looked at, not added',seen.length?seen.map(c=>kv(two(IDX[c].name,[S.ev[c].t&&'Added, then removed',S.ev[c].o&&'Opened what is included'].filter(Boolean).join(', ')),IDX[c].noprice?'':eur(IDX[c].price))).join('')
+   :'<li class="l2">No activity yet. Options the customer opens, or adds and then removes, are listed here.</li>',
+  secs.length?'Most opened sections: '+secs.map(([n,v])=>esc(n)+' ('+v+')').join(', ')+'.':''))}
+ ${T('offer',sec('Delivery',`<li class="drow"><label class="frow"><span>Delivery</span><input id="deliv" value="${esc(S.deliv)}" placeholder="Date or build time, for example June 2027"></label><button class="btn s" data-act="cal" aria-haspopup="dialog">Calendar</button></li>`,'Type a build time or pick a date in the calendar. The customer always sees this, in the configurator and on the build sheet.','','dsec'))}
+ ${T('offer',sec('Customer link',`<li><label class="frow sb"><span>Show prices to the customer</span><input type="checkbox" class="switch" id="showp"${S.prices?' checked':''}></label></li>`,
+  S.prices?'The customer sees builder list prices, excluding VAT, in euros or US dollars.':'The customer sees options only. Prices stay on this page.','','link'))}
+ ${T('fac',sec('Builder order, with factory codes',row(BASE.code,BASE.name,'',eur(BASE.price))
+  +all.map(i=>row(i.dl?'Dealer':i.code,i.name,i.input&&(S.val[i.code]||'').trim()?S.val[i.code]:i.input?'Choice to be confirmed':'',i.std?'Included':i.noprice?'Not listed':eur(i.price))).join('')
+  +`<li class="kv total"><span>List total, excluding VAT</span><span class="num">${eur(tot)}</span></li>`,
+  `Source: 440 open offer sheet.xlsx. ${nopt} options in ${DATA.length} sections read from the builder sheet. Download factory Excel gives back that same sheet with the chosen options marked in the Selection column, colors and languages in the Feature column, and the customer, dealer and date filled in. No discount or dealer number goes into this file. Excel recalculates the totals when it opens the file.`,'','order'))}
+ ${T('fac','<div class="acts"><button class="btn" data-act="copy">Copy factory codes</button><button class="btn" data-act="xlsx">Download factory Excel</button></div>')}
+ ${T('offer',`<div class="acts"><button class="btn fill" data-act="pa">Create purchase agreement</button><button class="btn tinted" data-act="loi">Create letter of intent</button><button class="btn" data-act="pdf">Download PDF</button></div>
+ <p class="fn l2">Agreements open in EasySign with the build sheet attached.</p>`)}`}
+const STG=[['draft','Not sent yet'],['sent','Sent'],['received','Received'],['confirmed','Confirmed'],['build','Boats in build']];
+const real=s=>(s.cust&&s.cust.name||'').trim()||s.ls||s.stage;// untouched unnamed demo build stays off the dealer list
+const stage=s=>s.stage||(s.status==='Submitted'?'received':s.ls?'sent':'draft');let CF='';
+function renderSide(){
+ const h=location.hash.slice(1),on=['customers','pricelist','plan'].includes(h),cu=S.cust,nm=(cu.name||'').trim();
+ document.body.classList.toggle('dn',on);if(!on){document.body.classList.remove('dopen');return}
+ const a=(href,l,c)=>`<a class="lk" href="#${href}"${c?' aria-current="page"':''}>${l}</a>`;
+ $('side').innerHTML=`<button class="btn plain s sx" data-act="menu">Close</button><div class="lock"><img src="${LOGO}" alt="Fjord"><span>Miami</span></div>
+ ${[['','All build sheets']].concat(STG).map(([k,l])=>{const n=Object.values(ALL).filter(real).filter(x=>!k||stage(x)===k).length;return `<button class="lk" data-cf="${k}"${h==='customers'&&CF===k?' aria-current="page"':''}><span>${l}</span><span class="num l2">${n}</span></button>`}).join('')}
+ <p class="sg">Setup</p>${a('pricelist','Option list',h==='pricelist')}<p class="sg">Account</p>${a('plan','My plan',h==='plan')}`}
+function openSend(){const cu=S.cust,f=(cu.name||'').trim().split(/\s+/)[0],lw=S.lock['*'],v=(cu.email||'').trim();
+ const msg=[`Hello${f?' '+f:''},`,'',`Your Fjord 440 open build sheet is ready. Please review the options and send it back to us when you are happy with it.${lw?` You can change options until ${isoLong(lw)}.`:''}`].concat((S.deliv||'').trim()?['',`Delivery: ${S.deliv.trim()}`]:[]).concat(['','Kind regards,','Fjord Miami']).join('\n');
+ $('sm').innerHTML=`<div><h2 id="smh">Send to customer</h2>
+ <label><span class="fn l2">To</span><input class="field" id="sm-to" type="email" value="${esc(v)}" placeholder="Customer email" autocomplete="off"></label>
+ <label><span class="fn l2">From</span><input class="field" value="Fjord Miami" readonly></label>
+ <label><span class="fn l2">Subject</span><input class="field" id="sm-sub" value="Your Fjord 440 open build sheet"></label>
+ <label><span class="fn l2">Message</span><textarea class="field" id="sm-msg" rows="10">${esc(msg)}</textarea></label>
+ <p class="fn l2">The link to the build sheet is added below your message.</p>
+ <div class="acts sb"><button class="btn" data-act="smx">Cancel</button><button class="btn fill" data-act="smgo">Send</button></div></div>`;
+ $('sm').showModal();(v?$('sm-msg'):$('sm-to')).focus()}
+let cal=null,xd={n:'',p:''},dcur='EUR',dtab='offer';const DT=[['offer','Offer'],['pay','Payment schedule'],['ship','Shipping and documents'],['act','Customer activity'],['fac','Factory order']];
+function renderPL(){const sent=Object.values(ALL).filter(x=>x.pl).length,o=c=>M.c[c]||{};
+ const row=i=>{const c=i.code,id=esc(c);return `<li class="plr${i.off?' l3':''}"><span class="fn l2">${i.dl?'Dealer':id}</span><input class="field" id="mn-${id}" data-mn="${id}" value="${esc(i.name)}" aria-label="Name of ${id}">${i.std?'<span class="fn l2">Standard</span>':`<input class="pin" id="mp-${id}" data-mp="${id}" inputmode="numeric" value="${i.price}" aria-label="Price of ${id} in euros">`}${i.dl?`<button class="btn plain s" data-mx="${id}">Remove</button>`:i.std?'':`<label class="fn l2"><input type="checkbox" class="switch" id="mo-${id}" data-mo="${id}"${i.off?'':' checked'}> Show</label>`}</li>`};
+ $('v-pricelist').innerHTML=`<div class="head"><a class="btn plain s back" href="#customers">‹ Customers</a><p class="fn l2">Dealer view. The customer never sees this page.</p><h1>Option list</h1><p class="sub l2">The master list for the Fjord 440 open. Rename options, change prices in euros, hide options or add your own.</p></div>
+ <p class="hint">Changes apply to new builds and to builds not sent yet. Builds already sent keep the option list they were sent with${sent?` (${sent} build${sent===1?'':'s'})`:''}.</p>
+ ${DATA.map((x,j)=>sec(esc(x.name),x.items.map(row).join('')+`<li class="xadd"><input class="field" id="an-${j}" placeholder="New option name" aria-label="New option name in ${esc(x.name)}"><input class="field" id="ap-${j}" inputmode="numeric" placeholder="Price in euros" aria-label="Price in euros"><button class="btn s" data-padd="${j}">Add option</button></li>`)).join('')}
+ <div class="acts"><button class="btn" data-act="preset">Reset to the builder list</button></div>`}
+function setM(c,k,v){const a=M.add.find(x=>x.code===c);if(a){if(k!=='off')a[k]=v}else{const o=M.c[c]=M.c[c]||{};if(k==='name'&&(!v.trim()||v===ORIG[c][0])||k==='price'&&+v===ORIG[c][1]||k==='off'&&!v)delete o[k];else o[k]=v;if(!Object.keys(o).length)delete M.c[c]}saveM()}
+function saveM(){try{localStorage.setItem('f440m',JSON.stringify(M))}catch(e){}prune()}
+const planMo=n=>Math.min(39*Math.min(n,10)+19*Math.max(n-10,0),999);
+console.assert(planMo(4)===156&&planMo(12)===428&&planMo(43)===999,'plan pricing');
+function renderPlan(){const kv=(a,b)=>`<li class="kv"><span>${a}</span><span class="num l2">${b}</span></li>`,n=1;// shortcut: one live model in the prototype, read the count from the dealer account once it exists
+ $('v-plan').innerHTML=`<div class="head"><a class="btn plain s back" href="#customers">‹ Customers</a><p class="fn l2">Dealer view. The customer never sees this page.</p><h1>My plan</h1><p class="sub l2">You pay per live model each month. Build Sheets and customer links are unlimited.</p></div>
+ ${sec('This month',kv('Live models',n)+kv('Fjord 440 open','$39')+`<li class="kv total"><span>Monthly price</span><span class="num">$${planMo(n)}</span></li>`,'Prototype: no billing is connected.')}
+ ${sec('How the price adds up',kv('Models 1 to 10','$39 per model a month')+kv('From model 11','$19 per model a month')+kv('Monthly cap','$999, reached at 43 models'),'A new model year price list for the same model is included.')}
+ ${sec('Setup',kv('First model','$499 one time')+kv('Each extra model','$199 one time')+kv('Annual prepay','Setup waived'),'Setup covers mapping and checking the price list, putting the link live and a walkthrough.')}
+ ${sec('What you would pay',[1,4,10,12,25,43].map(m=>kv(m+' live model'+(m===1?'':'s'),'$'+planMo(m)+' a month')).join(''),'Signing is billed through EasySign.')}`}
+function renderCustomers(){
+ $('v-customers').innerHTML=`<div class="head"><p class="fn l2">Dealer view. The customer never sees this page.</p><h1>Customers</h1><p class="sub l2">Each customer has their own Fjord 440 open build. Open one to see the build, set your offer and create the agreement.</p><p class="fn">1. Check the option list. 2. Create a customer. 3. Send the customer the link.</p><a class="btn s" href="#pricelist">Edit option list</a></div>
+ ${sec('New customer',`<li class="xadd"><input class="field" id="nn" placeholder="Customer name" aria-label="Customer name"><input class="field" id="ne" type="email" placeholder="Email, optional" aria-label="Email, optional"></li><li><label class="frow sb"><span>Show prices to the customer</span><input type="checkbox" class="switch" id="np"></label></li><li><button class="btn fill s" data-act="newc">Create customer</button></li>`,'Creates a new build and sends the customer the link to their build sheet when an email is added. Without an email, use Send to customer later.')}
+ ${sec(CF?STG.find(x=>x[0]===CF)[1]:'All build sheets',Object.values(ALL).filter(real).reverse().filter(x=>!CF||stage(x)===CF).map(x=>{const s=Object.assign(fresh(),x);applyPL(plOf(s));return `<li><button class="crow" data-open="${esc(s.ref)}"><span>${two((s.cust.name||'').trim()||'No name yet',`Fjord 440 open. Reference ${s.ref}. ${STG.find(x=>x[0]===stage(s))[1]}. ${s.lv?'Last visit to the build sheet: '+ago(s.lv,Date.now()):'Build sheet not opened yet'}`)}</span><span class="num l2">${eur(deal(s).total)} ›</span></button></li>`}).join('')||`<li class="l2">${CF?'No build sheets here yet.':'No customers yet. Create your first customer above.'}</li>`,'Customer total, excluding VAT. Builds are kept in this browser for the prototype.')}`;applyPL(plOf(S))}
+const lkKey=t=>t!=null&&t[0]==='@'&&t.slice(1),isoOf=p=>[p[0],p[1]+1,p[2]].map(x=>String(x).padStart(2,'0')).join('-');
+const lkBtn=(k,n)=>`<button class="btn s" data-act="cal" data-pd="@${esc(k)}" aria-haspopup="dialog" aria-label="Final day to change ${esc(n)}">${S.lock[k]?isoLong(S.lock[k]):'Set date'}</button>`;
+function openCal(t){const n=new Date(),k=lkKey(t),v=t==null?S.deliv:k?(S.lock[k]?isoLong(S.lock[k]):''):S.pay[t].date,p=parseLong(v);cal={t,y:p?p[0]:n.getFullYear(),m:p?p[1]:n.getMonth(),sel:p?v:''};$('cal').ariaLabel=calTitle();renderCal();$('cal').showModal()}
+function renderCal(f){const n=new Date(),{y,m,sel}=cal,p=parseLong(sel),ty=n.getFullYear();
+ $('cal').innerHTML=`<div class="calw"><div class="calh"><button class="calb" data-cm="-1" aria-label="Previous month"${y*12+m>ty*12+n.getMonth()?'':' disabled'}>‹</button>
+  <div><select id="calm" aria-label="Month">${MON.map((x,i)=>`<option value="${i}"${i===m?' selected':''}${y*12+i<ty*12+n.getMonth()?' disabled':''}>${x}</option>`).join('')}</select><select id="caly" aria-label="Year">${Array.from({length:9},(_,i)=>`<option${ty+i===y?' selected':''}>${ty+i}</option>`).join('')}</select></div>
+  <button class="calb" data-cm="1" aria-label="Next month"${y*12+m<(ty+8)*12+11?'':' disabled'}>›</button><button class="calb" data-act="calx" aria-label="Close the calendar">×</button></div>
+  <p class="fn l2" style="text-align:center">${calTitle()}</p>
+  <div class="calg">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span>${x}</span>`).join('')}${calCells(y,m).map(d=>d?`<button data-cd="${d}" aria-label="${longDate(y,m,d)}" aria-pressed="${longDate(y,m,d)===sel}"${y===ty&&m===n.getMonth()&&d===n.getDate()?' class="t"':''}>${d}</button>`:'<i></i>').join('')}</div>
+  <div class="calf"><button class="btn plain s" data-act="calclr">Clear</button><button class="btn fill s" data-act="caluse"${p?'':' disabled'}>${p?`Use ${MON[p[1]].slice(0,3)} ${p[2]}, ${p[0]}`:'Select a date'}</button></div></div>`;
+ const el=f&&$('cal').querySelector(f);el&&el.focus()}
+const calTitle=()=>cal.t==null?'Choose the delivery date':lkKey(cal.t)?'Choose the lock date':'Choose the payment date';
+function setDeliv(v){const k=lkKey(cal.t);if(cal.t==null)S.deliv=v;else if(k)v?S.lock[k]=isoOf(parseLong(v)):delete S.lock[k];else S.pay[cal.t].date=v;save();$('cal').close();render()}
+function orderTSV(){return [[BASE.code,BASE.name,'',BASE.price]].concat(Object.keys(S.sel).filter(c=>!IDX[c].dl).map(c=>[c,IDX[c].name,S.val[c]||'',IDX[c].price])).map(r=>r.join('\t')).join('\n')}
+let was='',pv=false;
+function route(){const x=location.hash.slice(1),h=['sheet','dealer','customers','pricelist','plan'].includes(x)?x:'build';
+ ['build','sheet','dealer','customers','pricelist','plan'].forEach(v=>$('v-'+v).hidden=v!==h);document.querySelector('nav.seg').hidden=['dealer','customers','pricelist','plan'].includes(h);
+ [['build',h==='build'],['sheet',h==='sheet'],['dealer',h==='dealer'||h==='customers'||h==='pricelist'||h==='plan']].forEach(([v,on])=>on?$('t-'+v).setAttribute('aria-current','page'):$('t-'+v).removeAttribute('aria-current'));
+ if(h==='sheet'&&was!=='sheet'&&was!=='dealer'&&was!=='customers'){S.lv=Date.now();S.lvn=(S.lvn||0)+1;save();renderDealer();renderCustomers()} // the dealer preview does not count as a customer visit
+ if(h==='sheet'&&was==='dealer')pv=true;else if(h!=='build'&&h!=='sheet')pv=false; // preview lasts while the dealer clicks between Configure and Build sheet
+ $('pv').hidden=!pv;was=h;$('bar').hidden=h!=='build';renderSide();if(h!=='build')scrollTo(0,0)}
+const bump=(c,k)=>{(S.ev[c]=S.ev[c]||{})[k]=(S.ev[c][k]||0)+1};
+function pick(c){
+ // shortcut: the dealer preview is locked too, split by role when the product has sign-in
+ {const o=apply({...S.sel},c),hit=[...o.added,...o.removed].find(lk);if(hit){toast(`${cn(hit)} is locked. Ask your dealer to change it.`);return render()}}
+ bump(c,'t');if(was==='build')S.la=Date.now();const out=apply(S.sel,c),rem=out.removed.filter(x=>x!==c);
+ ask=out.needs.length?c:'';
+ rem.forEach(x=>delete S.val[x]);if(!S.sel[c])delete S.val[c];
+ if(rem.length)gone={c,rem:[...(gone?gone.rem:[]),...rem]}; // cleared by the handlers, since one plan card can call pick several times
+ render();{const el=$(ask?'ask':'gone');el&&el.scrollIntoView({block:'nearest'})}}
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='stg'){S.stage=t.value;save();render()}
+ if(t.id==='calm'){cal.m=+t.value;renderCal('#calm')}
+ if(t.id==='caly'){const n=new Date();cal.y=+t.value;if(cal.y*12+cal.m<n.getFullYear()*12+n.getMonth())cal.m=n.getMonth();renderCal('#caly')}
+ else if(t.dataset.code){gone=null;pick(t.dataset.code)}
+ else if('stdeng' in t.dataset){gone=null;S.sel[ENGINE]?pick(ENGINE):render()}
+ else if(t.id==='showp'){S.prices=t.checked;render()}
+ else if(t.dataset.mn||t.dataset.mp||t.dataset.mo){const d=t.dataset;d.mo?setM(d.mo,'off',!t.checked):setM(d.mn||d.mp,d.mn?'name':'price',d.mn?t.value:String(Math.max(Math.round(+t.value.replace(/[^\d.]/g,''))||0,0)));down?pend=1:setTimeout(rr,0)}
+ else if(t.id==='disc'||t.id==='deliv'||t.id==='cdisc'||t.dataset.ld||t.dataset.val||t.dataset.cust||t.dataset.pl||t.dataset.pv||t.dataset.xn||t.dataset.xp)down?pend=1:setTimeout(rr,0)});
+// A field change redraws the page. Wait for the click in progress so it still lands, then put the focus back.
+let down=0,pend=0;
+function rr(){const a=document.activeElement,ds=a&&a.dataset||{},k=a&&a.id?'#'+a.id:['ld','val','cust','pl','pv','lock','xn','xp'].map(x=>ds[x]&&`[data-${x}="${ds[x]}"]`).find(Boolean);
+ render();if(k&&!a.isConnected){const el=[...document.querySelectorAll(k)].find(e=>e.offsetParent);el&&el.focus()}}
+addEventListener('mousedown',()=>down=1,true);addEventListener('mouseup',()=>{down=0;if(pend){pend=0;setTimeout(rr,0)}},true);
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='xn')return xd.n=t.value;if(t.id==='xp')return xd.p=t.value;
+ if(t.dataset.xn)return S.extra[t.dataset.xn].name=t.value,save();if(t.dataset.xp)return S.extra[t.dataset.xp].price=t.value,save();
+ if(t.id==='disc')S.disc=t.value;else if(t.id==='cdisc')S.cdisc=t.value;else if(t.dataset.ld)t.value.trim()?S.ld[t.dataset.ld]=t.value:delete S.ld[t.dataset.ld];else if(t.id==='deliv')S.deliv=t.value;else if(t.dataset.val)S.val[t.dataset.val]=t.value;else if(t.dataset.cust)S.cust[t.dataset.cust]=t.value;else if(t.dataset.pl)S.pay[t.dataset.pl].label=t.value;else if(t.dataset.pv)S.pay[t.dataset.pv].v=t.value;else return;save()});
+document.addEventListener('toggle',e=>{const ds=e.target.dataset||{},d=ds.d;
+ if(ds.ac)e.target.open?accO.add(ds.ac):accO.delete(ds.ac);
+ if(ds.lo)e.target.open?lo.add(ds.lo):lo.delete(ds.lo);
+ if(d){if(e.target.open){open.add(d);bump(d,'o');renderDealer();save()}else open.delete(d)}},true);
+function zoom(k,big){if(!phone()&&!big)return setStage(k);const g=GAL[k];$('dimg').src=g.src;$('dimg').alt=g.cap;$('dcap').textContent=g.cap;$('dlg').showModal()}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#side,#t-menu'))document.body.classList.remove('dopen');
+ if(e.target.tagName==='DIALOG')return e.target.close();
+ const sm=e.target.closest('summary[data-acc]');
+ if(sm){if(!sm.parentNode.open){const n=sm.dataset.acc;S.secv[n]=(S.secv[n]||0)+1;save();renderDealer();setStage(STAGE[n]||'hero')}return}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.zoom&&!(d.plan&&phone()))zoom(d.zoom,'big' in d); // on a phone a plan card only selects
+ if(d.cm){const x=new Date(cal.y,cal.m+ +d.cm,1);cal.y=x.getFullYear();cal.m=x.getMonth();renderCal(`[data-cm="${d.cm}"]:not(:disabled)`)}
+ else if(d.cd){cal.sel=longDate(cal.y,cal.m,+d.cd);renderCal('[aria-pressed=true]')}
+ else if(d.act==='cal')openCal(d.pd);
+ else if(d.act==='xadd'){if(!xd.n.trim())return $('xn').focus();S.extra.push({name:xd.n.trim(),price:xd.p});xd={n:'',p:''};render()}
+ else if(d.xdel){S.extra.splice(+d.xdel,1);render()}
+ else if(d.pk){S.pay[d.pk].kind=d.v;render()}
+ else if(d.pdel){S.pay.splice(+d.pdel,1);render()}
+ else if(d.act==='padd'){if(S.pay.length<6)S.pay.push({label:'',kind:'pct',v:''});render();const el=document.querySelector(`[data-pl="${S.pay.length-1}"]`);el&&el.focus()}
+ else if(d.act==='pdf')pdf(t);else if(d.act==='xlsx')xlsx(t);
+ else if(d.act==='calx')$('cal').close();
+ else if(d.act==='calclr')setDeliv('');
+ else if(d.act==='caluse')setDeliv(cal.sel);
+ else if(d.view)setStage(d.view)
+ else if(d.step)stepView(+d.step)
+ else if(d.cur){S.cur=d.cur;render()}
+ else if(d.sw){S.val[d.sw]=d.v;render()}
+ else if(d.plan){if(pg(PLANS[d.ps]).some(lk))return toast('This choice is locked. Ask your dealer to change it.');gone=null;const w=cc(d.plan==='std'?'':d.plan);
+  pg(PLANS[d.ps]).filter(c=>S.sel[c]&&!w.includes(c)).forEach(pick);w.filter(c=>!S.sel[c]).forEach(pick)}
+ else if(d.both){gone=null;d.both.split(',').forEach(pick)}
+ else if(d.add){gone=null;pick(d.add)}
+ else if(d.act==='close')$('dlg').close();
+ else if(d.act==='loi'||d.act==='pa')toast('Prototype: nothing has been created. In the product this opens EasySign with the build sheet attached and the price filled in.');
+ else if(d.act==='copy'){const ok=()=>toast('Factory codes copied with names, colors and list prices, one option per line. Paste them into the builder order form or a spreadsheet.'),no=()=>toast('Copy is blocked in this viewer. Select the order rows and copy them.');try{navigator.clipboard.writeText(orderTSV()).then(ok,no)}catch(e){no()}}
+ else if(d.go){accO.add('s'+CSEC.findIndex(s=>s.name===IDX[d.go].sec));render();location.hash='build';setTimeout(()=>{const el=$('in-'+d.go);if(el){el.scrollIntoView({block:'center'});el.focus()}},60)}
+ else if(d.cf!=null){CF=d.cf;document.body.classList.remove('dopen');location.hash==='#customers'?render():location.hash='customers'}
+ else if(d.open){if(!ALL[d.open])return;use(ALL[d.open]);ask='';gone=null;render();location.hash='dealer'}
+ else if(d.act==='newc'){const n=$('nn').value.trim();if(!n)return $('nn').focus();S=fresh();S.cust={name:n,email:$('ne').value.trim()};S.prices=$('np').checked;if(S.cust.email){S.ls=Date.now();S.pl=snap()}ask='';gone=null;render();location.hash='dealer';toast(S.cust.email?`Prototype: nothing is sent. ${S.cust.email} would get the link to this build sheet.`:'Build created. Add an email and choose Send to customer to send the link.')}
+ else if(d.dcur){dcur=d.dcur;renderDealer()}
+ else if(d.dt){dtab=d.dt;renderDealer()}
+ else if(d.act==='reset'){delete ALL[S.ref];S=fresh();ask='';gone=null;render()}
+ else if(d.padd){const j=+d.padd,n=$('an-'+j).value.trim();if(!n)return $('an-'+j).focus();M.add.push({code:'D'+Date.now().toString(36).toUpperCase(),sec:DATA[j].name,name:n,price:Math.max(Math.round(+$('ap-'+j).value.replace(/[^\d.]/g,''))||0,0)});saveM();render();toast('Option added to the list.')}
+ else if(d.mx){M.add=M.add.filter(x=>x.code!==d.mx);saveM();render()}
+ else if(d.act==='preset'){M={c:{},add:[]};saveM();render();toast('The option list is back to the builder list.')}
+ else if(d.act==='dsend')openSend();
+ else if(d.act==='smx')$('sm').close();
+ else if(d.act==='smgo'){const to=$('sm-to').value.trim();if(!/^\S+@\S+\.\S+$/.test(to))return $('sm-to').focus();S.cust.email=to;S.ls=Date.now();S.pl=S.pl||snap();save();$('sm').close();render();toast(`Prototype: nothing is sent. ${to} would get this email from Fjord Miami with the build sheet link.`)}
+ else if(d.act==='menu')document.body.classList.toggle('dopen');
+ else if(d.act==='edit'){S.status='Preliminary';render()}
+ else if(d.act==='send'){
+  const m=[];if(!(S.cust.name||'').trim())m.push(['Your name','cu-name']);if(!/^\S+@\S+\.\S+$/.test(S.cust.email||''))m.push(['Email','cu-email']);
+  if(m.length){$('sendmsg').textContent=`${m.length} field${m.length===1?'':'s'} to complete before sending: ${m.map(x=>x[0]).join(', ')}.`;$(m[0][1]).focus()}
+  else{S.status='Submitted';render();scrollTo(0,0)}}});
+// Build Sheet PDF. Customer wording only: no factory codes and none of the dealer numbers.
+const INK='#22222d',GREY='#6b6b76',HAIR='#d9d9e0',NOTE='By signing, the customer and the dealer confirm the options, prices and payment schedule in this Build Sheet. This is not a purchase agreement.';
+const PDFFONT={Figtree:{normal:'Figtree-Regular.ttf',bold:'Figtree-SemiBold.ttf',italics:'Figtree-Regular.ttf',bolditalics:'Figtree-SemiBold.ttf'},Poppins:{normal:'Poppins-SemiBold.ttf',bold:'Poppins-SemiBold.ttf',italics:'Poppins-SemiBold.ttf',bolditalics:'Poppins-SemiBold.ttf'}};
+function pdfDoc(logo){
+ const D=deal(),R=Object.fromEntries(D.rows.map(r=>[r.k,r])),P=sched(S.pay,D.total),cu=S.cust,pr=S.prices,n=new Date(),W=516;
+ const lab=(t,m)=>({text:t.toUpperCase(),fontSize:7.5,bold:true,color:GREY,characterSpacing:.4,margin:m||[0,0,0,2]});
+ const h=t=>({text:t,font:'Poppins',fontSize:12,margin:[0,18,0,4],headlineLevel:1});
+ const rule=w=>({canvas:[{type:'line',x1:0,y1:0,x2:w,y2:0,lineWidth:.5,lineColor:HAIR}]});
+ const field=(l,v)=>({stack:[lab(l),{text:v}],margin:[0,0,0,10]});
+ const right=t=>({text:t,alignment:'right'});
+ const price=r=>!pr?'':r.pct&&r.price?{alignment:'right',stack:[{text:[{text:money(r.price),decoration:'lineThrough',color:GREY},'  ',{text:money(r.net),bold:true}]},{text:`Dealer discount ${r.pct}%`,fontSize:7.5,color:'#027a48'}]}:right(money(r.price));
+ const line=(name,sub,p)=>[{stack:[{text:name},...(sub?[{text:sub,fontSize:8.5,color:GREY}]:[])]},p||''];
+ const tbl=rows=>({table:{dontBreakRows:true,widths:['*','auto'],body:rows},layout:{hLineWidth:i=>i?.5:0,vLineWidth:()=>0,hLineColor:()=>HAIR,paddingLeft:()=>0,paddingRight:()=>0,paddingTop:()=>5,paddingBottom:()=>5}});
+ const box=(fill,body,pad)=>({table:{widths:['*'],body:[[body]]},layout:{hLineWidth:()=>0,vLineWidth:()=>0,fillColor:()=>fill,paddingLeft:()=>pad,paddingRight:()=>pad,paddingTop:()=>pad-2,paddingBottom:()=>pad-2}});
+ const plans=[['Layout and interior','Lower deck layout'],['Exterior modules','Deck layout']].map(([s,l])=>{const x=PLANS[s].cards.find(x=>pon(PLANS[s],x[0]));return x&&{width:250,stack:[lab(l),{text:x[2],bold:true,margin:[0,0,0,6]},{image:GAL[x[1]].src,fit:[250,130]}]}}).filter(Boolean);
+ const cols=Object.keys(S.sel).map(c=>IDX[c]).filter(i=>i.input==='colour'||i.input==='bw');
+ const sig=(who)=>({width:240,stack:[{text:who,bold:true},...['Signature','Printed name','Date'].flatMap(l=>[{...rule(240),margin:[0,30,0,0]},lab(l,[0,3,0,0])])]});
+ return {pageSize:'LETTER',pageMargins:[48,84,48,56],info:{title:'Build Sheet '+S.ref},defaultStyle:{font:'Figtree',fontSize:10.5,color:INK,lineHeight:1.15},
+  header:()=>({margin:[48,32,48,0],stack:[{columns:[{image:logo,width:73},{text:'MIAMI',font:'Poppins',fontSize:10,margin:[8,1,0,0],width:'*'},{text:'Fjord 440 open',font:'Poppins',fontSize:10,margin:[0,1,0,0],width:'auto'}]},{...rule(W),margin:[0,12,0,0]}]}),
+  footer:(p,q)=>({margin:[48,22,48,0],fontSize:7.5,color:GREY,columns:[{text:'Build Sheet '+S.ref},{text:'Configurator powered by YachtWay',alignment:'center'},{text:`Page ${p} of ${q}`,alignment:'right'}]}),
+  pageBreakBefore:node=>node.headlineLevel===1&&node.startPosition.top>640, // heading needs room for its first row; content ends at 736
+  content:[{text:'Build Sheet',font:'Poppins',fontSize:22,margin:[0,0,0,10]},
+   {image:GAL[S.sel.XA1001||S.sel.XA1002?'hero2':'hero'].src,fit:[W,190],alignment:'center',margin:[0,0,0,14]}, // whole boat, never cropped; same picture as the sheet
+   {columnGap:16,columns:[field('Customer',(cu.name||'').trim()||'Not provided'),field('Email',(cu.email||'').trim()||'Not provided'),field('Boat name',(cu.boat||'').trim()||'Not provided')]},
+   {columnGap:16,columns:[field('Model','Fjord 440 open'),field('Reference',S.ref),field('Date',longDate(n.getFullYear(),n.getMonth(),n.getDate()))]},
+   {columnGap:16,columns:[field('Dealer','Fjord Miami'),field('Delivery',(S.deliv||'').trim()||'To be confirmed by your dealer'),{text:''}]},
+   ...(plans.length?[{columnGap:16,columns:plans,margin:[0,8,0,0],unbreakable:true}]:[]),
+   ...(cols.length?[{...box('#f2f2f5',{stack:[{text:'Your colors and finishes',font:'Poppins',fontSize:11,margin:[0,0,0,6]},...cols.map(i=>({columns:[{text:cn(i.code),width:'*'},{text:(S.val[i.code]||'').trim()||'To be confirmed',bold:true,width:'auto'}],margin:[0,2,0,2]}))]},12),margin:[0,16,0,0],unbreakable:true}]:[]),
+   h('Base boat'),tbl([line(BASE.name,S.sel[ENGINE]?'':'With the standard 2 x Volvo Penta D6-340 engines',price(R.BASE))]),
+   ...chosen().flatMap(g=>[h(g[0]===SHIP?'Shipping and documents, added by your dealer':g[0]),tbl(g[1].map(i=>line(cn(i.code),subl(i),i.noprice?right('Price not listed'):price(R[i.code]))))]),
+   ...(S.extra.length?[h('Added by your dealer'),tbl(S.extra.map(x=>line(x.name,'',xprice(x)?pr?right(money(xprice(x))):'':right('Included'))))]:[]),
+   ...(pr?[h('Price summary'),tbl([['Base boat',right(money(BASE.price))],['Options',right(money(total()-BASE.price))],...(S.extra.length?[['Added by your dealer',right(money(S.extra.reduce((t,x)=>t+xprice(x),0)))]]:[]),
+     ...(D.total<D.list?[['List total',right(money(D.list))],...(D.lineOff?[['Item discounts',right('−'+money(D.lineOff))]]:[]),...(D.off?[[`Dealer discount, ${D.cdp}%`,right('−'+money(D.off))]]:[])]:[])]),
+    {...box(INK,{columns:[{text:'Total, excluding VAT',color:'#fff',font:'Poppins',fontSize:11,margin:[0,2,0,0]},{text:money(D.total),color:'#fff',font:'Poppins',fontSize:13,alignment:'right'}]},10),margin:[0,8,0,0],unbreakable:true},
+    ...(D.total<D.list?[{columns:[{text:'Total savings',bold:true},{text:money(D.list-D.total),bold:true,alignment:'right'}],margin:[10,8,10,0]}]:[]),
+    ...(P.rows.length?[h('Payment schedule'),tbl([...P.rows.map((r,j)=>[{text:[r.label.trim()||'Payment '+(j+1),...(payNote(r)?[{text:'   '+payNote(r),fontSize:8.5,color:GREY}]:[])]},right(money(r.amount))]),...(P.rest?[[P.rest>0?'Due at delivery':'Over the total',right(money(Math.abs(P.rest)))]]:[])])]:[]),
+    {text:'Prices are builder list prices, excluding VAT, from the Fjord 440 open 2026 offer sheet. '+(D.total<D.list||S.extra.length?'Discounts and added items are set by your dealer. ':'')+usdNote(),fontSize:8.5,color:GREY,margin:[0,12,0,0]}]
+    :[{text:'Your dealer will confirm pricing for this build.',margin:[0,18,0,0]}]),
+   {unbreakable:true,stack:[{text:'Signatures',font:'Poppins',fontSize:12,margin:[0,24,0,4]},{text:NOTE,fontSize:9.5},{columnGap:36,columns:[sig('Customer'),sig('Dealer')],margin:[0,18,0,0]}]}]}}
+// The logo file is white; the PDF needs it in ink.
+const darkLogo=()=>new Promise((r,no)=>{const im=new Image();im.onerror=no;im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=INK;x.fillRect(0,0,c.width,c.height);r(c.toDataURL())};im.src=LOGO});
+let pdfLib;
+const loadPdf=()=>pdfLib=pdfLib||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js';s.onload=ok;s.onerror=()=>{pdfLib=null;no()};document.head.append(s)});
+async function pdf(b){
+ b.disabled=true;const filename=`Build Sheet ${S.ref}.pdf`;
+ try{await loadPdf();const doc=pdfDoc(await darkLogo()),data=await new Promise(r=>pdfMake.createPdf(doc,null,PDFFONT,FONTS).getBlob(r));
+  await saveFile(filename,data)}catch(e){saveErr(e,'The PDF could not be created. Try again.')}
+ finally{b.disabled=false}}
+async function saveFile(filename,data){
+ if(window.claude){const dl=await claude.use('downloads');if(!dl)return toast('Downloads are not available in this view.');await dl.save({filename,data})}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)}} // opened as a local file
+const saveErr=(e,msg)=>{if(!e||e.code!=='declined')toast(e&&e.code==='rate_limited'?'A download is already waiting. Try again in a moment.':msg)};
+// Factory Excel: the builder's own offer sheet with Selection (R) set, colors and languages in Feature (O), customer, dealer and date in the header. Never a discount: V7 stays at the builder's 0.
+const XLSX='/*XLSX*/',XROW=/*XROW*/;
+let zipLib;
+const loadZip=()=>zipLib=zipLib||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=()=>{zipLib=null;no()};document.head.append(s)});
+const xesc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function setCell(x,ref,v){ // keeps the cell style, drops its formula
+ const re=new RegExp(`<c r="${ref}"( s="\\d+")?[^>]*?(?:/>|>[\\s\\S]*?</c>)`);if(!re.test(x))throw Error('no cell '+ref);
+ return x.replace(re,(m,st)=>`<c r="${ref}"${st||''}`+(typeof v==='number'?`><v>${v}</v></c>`:` t="inlineStr"><is><t xml:space="preserve">${xesc(v)}</t></is></c>`))}
+function factoryXml(x){
+ const d=new Date(),p=n=>String(n).padStart(2,'0');
+ x=setCell(x,'C3','Fjord Miami');x=setCell(x,'C6',(S.cust.name||'').trim()||'Customer');x=setCell(x,'C9',`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}`);
+ for(const c in XROW){const v=(S.val[c]||'').trim();if(S.sel[c])x=setCell(x,'R'+XROW[c],1);if(v&&(S.sel[c]||IDX[c].std))x=setCell(x,'O'+XROW[c],v)}
+ return x}
+async function xlsx(b){
+ b.disabled=true;const filename=`Fjord 440 open factory order ${S.ref}.xlsx`;
+ try{await loadZip();const z=await JSZip.loadAsync(XLSX,{base64:true}),f='xl/worksheets/sheet1.xml';
+  z.file(f,factoryXml(await z.file(f).async('string')));
+  await saveFile(filename,await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
+ catch(e){saveErr(e,'The Excel file could not be created. Try again.')}
+ finally{b.disabled=false}}
+$('hlogo').src=LOGO;
+addEventListener('hashchange',route);render();route();
+</script>
