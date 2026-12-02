@@ -206,7 +206,7 @@ const SHIP='Shipping and documents',CSEC=DATA.filter(s=>s.name!==SHIP); // the d
 let RATE=/*RATE*/,RATEDAY='/*RATEDAY*/'; // ECB euro reference rate baked in at build; the live fetch at the bottom replaces it with today's
 const STAGE={'Hull':'hero2','Deck and cockpit':'bow','Exterior modules':'bow','Navigation and instruments':'helm','Layout and interior':'cabin','Upholstery and wood':'cabin'};
 // Figures from Fjord's public 440 open brochure.
-const SPEC=[['Length overall','13.79 m (45 ft 3 in)'],['Hull length','12.15 m'],['Beam','3.99 m'],['Draft, maximum','1.17 m'],['Engines','2 x Volvo Penta D6-340'],['Fuel tank','900 l'],['Water tank','335 l'],['CE category','B, 12 persons'],['Lower deck','Layout A1 with guest cabin B1','low_a1'],['Deck modules','D1, E1 and F1','deck_std']];
+const SPEC=[['Length overall','13.79 m (45 ft 3 in)'],['Hull length','12.15 m'],['Beam','3.99 m'],['Draft, maximum','1.17 m'],['Engines','2 x Volvo Penta D6-340'],['Fuel tank','900 l'],['Water tank','335 l'],['CE category','B, 12 persons'],['Lower deck','Standard layout A1 with guest cabin B1','low_a1'],['Deck modules','D1, E1 and F1','deck_std']];
 const SWATCH=[['Navy blue','#1f2f4a'],['Ice blue','#a9c4d6'],['Graphite gray','#4a4d52'],['Sand','#c9b79c'],['Black','#16171c']];
 // pick: cards choose the layout.
 const PLANS={'Layout and interior':{pick:1,cards:[['','low_a1','A1 Standard','Master cabin, lobby and head as the boat comes.'],['XL1002','low_a2','A2 Sofa lobby','Small sofa with a 35 l drawer fridge. 2 wardrobes and a sliding cabin door.'],['XL1003','low_a3','A3 Galley','Cooktop, 49 l fridge and sink. 1 wardrobe and sideboards.'],['XL1004','low_a4','A4 Galley and wardrobes','Cooktop, 49 l fridge and sink. 2 wardrobes and a sliding cabin door.']]},
