@@ -605,7 +605,7 @@ function pdfDoc(logo){
  const line=(name,sub,p)=>[{stack:[{text:name},...(sub?[{text:sub,fontSize:8.5,color:GREY}]:[])]},p||''];
  const tbl=rows=>({table:{dontBreakRows:true,widths:['*','auto'],body:rows},layout:{hLineWidth:i=>i?.5:0,vLineWidth:()=>0,hLineColor:()=>HAIR,paddingLeft:()=>0,paddingRight:()=>0,paddingTop:()=>5,paddingBottom:()=>5}});
  const box=(fill,body,pad)=>({table:{widths:['*'],body:[[body]]},layout:{hLineWidth:()=>0,vLineWidth:()=>0,fillColor:()=>fill,paddingLeft:()=>pad,paddingRight:()=>pad,paddingTop:()=>pad-2,paddingBottom:()=>pad-2}});
- const plans=[['Layout and interior','Lower deck layout'],['Exterior modules','Deck layout']].map(([s,l])=>{const x=PLANS[s].cards.find(x=>pon(PLANS[s],x[0]));return x&&{width:250,stack:[lab(l),{text:x[2],bold:true,margin:[0,0,0,6]},{image:GAL[x[1]].src,fit:[250,130]}]}}).filter(Boolean);
+ const plans=[['Layout and interior','Lower deck layout'],['Exterior modules','Deck layout']].map(([s,l])=>{const P=PLANS[s],x=P.cards.find(x=>pon(P,x[0])),t=x?x[2]:pg(P).filter(c=>S.sel[c]).map(cn).join(', '),cab=s==='Layout and interior'?(S.sel.XL2002?'Guest cabin B2':'Standard guest cabin B1'):'';return{width:250,stack:[lab(l),{text:t,bold:true},...(cab?[{text:cab}]:[]),...(x?[{image:GAL[x[1]].src,fit:[250,130],margin:[0,6,0,0]}]:[])]}});
  const cols=Object.keys(S.sel).map(c=>IDX[c]).filter(i=>i.input==='colour'||i.input==='bw');
  const sig=(who)=>({width:240,stack:[{text:who,bold:true},...['Signature','Printed name','Date'].flatMap(l=>[{...rule(240),margin:[0,30,0,0]},lab(l,[0,3,0,0])])]});
  return {pageSize:'LETTER',pageMargins:[48,84,48,56],info:{title:'Build Sheet '+S.ref},defaultStyle:{font:'Figtree',fontSize:10.5,color:INK,lineHeight:1.15},
