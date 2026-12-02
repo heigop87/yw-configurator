@@ -24,7 +24,7 @@ New-build configurator. Dealer uploads a builder price list, customer gets a uni
 - Nothing committed, pushed, sent or deployed. Browser-only prototype; Send / Create agreement buttons create nothing.
 
 ## Source
-`~/Work/yachtway/configurator/src/` (local git repo since 2 Dec 2026, branch main, no remote): `configurator.tpl.html` (rules between `//LOGIC` and `//END`), `copy.json` (customer title + detail per code), `build.py`, `fjord_data.json` (12 sections, 100 items), `logic.js`, `fjord_img/`, `dl_broch/im/`, `dl_mk/`, `pdf/`, `fonts/`.
+`~/Work/yachtway/configurator/src/` (git since 2 Dec 2026, branch main, remote github.com/heigop87/yw-configurator, private): `configurator.tpl.html` (rules between `//LOGIC` and `//END`), `copy.json` (customer title + detail per code), `build.py`, `fjord_data.json` (12 sections, 100 items), `logic.js`, `fjord_img/`, `dl_broch/im/`, `dl_mk/`, `pdf/`, `fonts/`.
 Build + check: `cd src && python3 build.py && node logic.js` (needs PIL). Republish `src/fjord-440-configurator.html` to the same artifact with `url` (read first in a new session), no `icon`. Playwright is in `~/node_modules` (run checks with `NODE_PATH=~/node_modules`); check scripts lived in the session scratchpad and are not kept.
 
 ## Decisions (Heigo, 12 Nov)
@@ -55,3 +55,5 @@ Build + check: `cd src && python3 build.py && node logic.js` (needs PIL). Republ
 - No search-engine scraping (Heigo rejected curl to duckduckgo/bing). Maker pages and specific files only.
 - Light UI, no purple surfaces, no boat/anchor icons, no contractions in UI copy.
 - EasySign repos (`~/Developer/yachtway-frontend-easysign-v2`, `~/Developer/yachtway-backend`) are read-only reference.
+
+- 2 Dec 2026, V49: USD note shows today's ECB euro/dollar rate. build.py bakes the ECB daily rate at every build; the page also fetches api.frankfurter.app on load and re-renders (falls back to the baked rate if blocked).
