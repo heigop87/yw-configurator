@@ -1,4 +1,2 @@
 .DS_Store
 __pycache__/
-# built by src/build.py
-src/fjord-440-configurator.html

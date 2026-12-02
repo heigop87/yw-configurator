@@ -24,7 +24,7 @@ New-build configurator. Dealer uploads a builder price list, customer gets a uni
 - Nothing committed, pushed, sent or deployed. Browser-only prototype; Send / Create agreement buttons create nothing.
 
 ## Source
-`~/Work/yachtway/configurator/src/` (local git repo since 2 Dec 2026, branch main, no remote; built html is gitignored): `configurator.tpl.html` (rules between `//LOGIC` and `//END`), `copy.json` (customer title + detail per code), `build.py`, `fjord_data.json` (12 sections, 100 items), `logic.js`, `fjord_img/`, `dl_broch/im/`, `dl_mk/`, `pdf/`, `fonts/`.
+`~/Work/yachtway/configurator/src/` (local git repo since 2 Dec 2026, branch main, no remote): `configurator.tpl.html` (rules between `//LOGIC` and `//END`), `copy.json` (customer title + detail per code), `build.py`, `fjord_data.json` (12 sections, 100 items), `logic.js`, `fjord_img/`, `dl_broch/im/`, `dl_mk/`, `pdf/`, `fonts/`.
 Build + check: `cd src && python3 build.py && node logic.js` (needs PIL). Republish `src/fjord-440-configurator.html` to the same artifact with `url` (read first in a new session), no `icon`. Playwright is in `~/node_modules` (run checks with `NODE_PATH=~/node_modules`); check scripts lived in the session scratchpad and are not kept.
 
 ## Decisions (Heigo, 12 Nov)
