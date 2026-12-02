@@ -203,7 +203,7 @@ const COPY=/*COPY*/;
 const LOGO='/*LOGO*/',GAL=/*GAL*/;
 const FONTS=/*FONTS*/;
 const SHIP='Shipping and documents',CSEC=DATA.filter(s=>s.name!==SHIP); // the dealer owns shipping and documents
-const RATE=1.1081,RATEDAY='12 Nov 2026'; // ECB euro reference rate. shortcut: fixed figure, wire to the daily ECB feed in the product
+let RATE=/*RATE*/,RATEDAY='/*RATEDAY*/'; // ECB euro reference rate baked in at build; the live fetch at the bottom replaces it with today's
 const STAGE={'Hull':'hero2','Deck and cockpit':'bow','Exterior modules':'bow','Navigation and instruments':'helm','Layout and interior':'cabin','Upholstery and wood':'cabin'};
 // Figures from Fjord's public 440 open brochure.
 const SPEC=[['Length overall','13.79 m (45 ft 3 in)'],['Hull length','12.15 m'],['Beam','3.99 m'],['Draft, maximum','1.17 m'],['Engines','2 x Volvo Penta D6-340'],['Fuel tank','900 l'],['Water tank','335 l'],['CE category','B, 12 persons'],['Lower deck','Layout A1 with guest cabin B1','low_a1'],['Deck modules','D1, E1 and F1','deck_std']];
@@ -290,7 +290,7 @@ const xprice=x=>Math.max(Math.round(+String(x.price).replace(/[^\d.]/g,'')||0),0
 const deal=(s=S)=>offer([['BASE',BASE.price],...Object.keys(s.sel).filter(c=>IDX[c]).map(c=>[c,IDX[c].price]),...s.extra.map((x,j)=>['+'+j,xprice(x)])],s.ld,s.cdisc);
 const total=()=>BASE.price+Object.keys(S.sel).reduce((t,c)=>t+IDX[c].price,0);
 const needsVal=i=>(i.input==='colour'||i.input==='bw')&&!(S.val[i.code]||'').trim();
-const usdNote=()=>S.prices?`US dollar amounts are a reference conversion only, at the ECB reference rate of ${RATEDAY}: 1 euro = ${RATE} dollars. The final purchase price is based on euros.`:'';
+const usdNote=()=>S.prices?`US dollar amounts are a reference conversion only, at today's ECB reference rate (${RATEDAY}): 1 euro = ${RATE} dollars. The final purchase price is based on euros.`:'';
 const curHTML=()=>S.prices?`<div class="seg" role="group" aria-label="Currency">${['EUR','USD'].map(c=>`<button data-cur="${c}" aria-pressed="${S.cur===c}">${c}</button>`).join('')}</div>`:'';
 const delivTxt=()=>(S.deliv||'').trim()?'Delivery: '+esc(S.deliv.trim())+'.':'Your dealer will confirm the delivery date.';
 const today=()=>new Date().toLocaleDateString('en-CA'); // local day as ISO
@@ -665,4 +665,6 @@ async function xlsx(b){
  finally{b.disabled=false}}
 $('hlogo').src=LOGO;
 addEventListener('hashchange',route);render();route();
+// today's ECB rate (Frankfurter serves the ECB feed with CORS); on failure the build-day rate stays
+fetch('https://api.frankfurter.app/latest?from=EUR&to=USD').then(r=>r.json()).then(j=>{const r=j&&j.rates&&j.rates.USD;if(!(r>0.5&&r<2))return;RATE=r;RATEDAY=new Date(j.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});render();route();}).catch(()=>{});
 </script>

@@ -125,6 +125,12 @@ for n in src.namelist():
 out.close()
 
 t = open("configurator.tpl.html").read()
+# today's ECB euro reference rate, baked in as the fallback for the page's live fetch
+import re, urllib.request, datetime
+x = urllib.request.urlopen("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", timeout=20).read().decode()
+rate, day = re.search(r"currency='USD' rate='([0-9.]+)'", x).group(1), re.search(r"time='([0-9-]+)'", x).group(1)
+assert 0.5 < float(rate) < 2, rate
+t = t.replace("/*RATE*/", rate).replace("/*RATEDAY*/", datetime.date.fromisoformat(day).strftime("%-d %b %Y"))
 for ph, val in (("/*DATA*/", open("fjord_data.json").read().replace("</", "<\\/")),
                 ("/*COPY*/", json.dumps(copy).replace("</", "<\\/")),
                 ("/*LOGO*/", uri(lg, "PNG")), ("/*GAL*/", json.dumps(gal)), ("/*FONTS*/", json.dumps(fonts)),
